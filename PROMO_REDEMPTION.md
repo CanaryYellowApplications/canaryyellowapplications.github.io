@@ -155,13 +155,14 @@ The public web client supports Firebase App Check with reCAPTCHA Enterprise. Aut
 desktop publisher endpoints use verified Firebase identity, server-side authorization, and separate
 rate limits so the native utility is not coupled to a browser challenge.
 
-1. Register the Web app in Firebase App Check and create a reCAPTCHA Enterprise site key for the
-   production domains.
-   Grant the deployed Function service account the Firebase App Check Token Verifier role when
-   enabling limited-use token consumption.
+1. Register the Web app in Firebase App Check with a reCAPTCHA Enterprise score-based site key
+   configured for the production domains. Leave interactive challenges disabled.
 2. Set `appCheckSiteKey` in `scripts/promo-config.js`.
-3. Deploy with `PROMO_REQUIRE_APP_CHECK=false` first and confirm legitimate requests receive tokens.
-4. Change the project environment value to `true` and redeploy the Function. This enables
+3. Deploy the site with the public site key and keep `PROMO_REQUIRE_APP_CHECK=false` while verifying
+   token issuance on the production site.
+4. Grant the deployed Function service account the Firebase App Check Token Verifier role before
+   enabling limited-use token consumption.
+5. Change the project environment value to `true` and redeploy the Function. This enables
    enforcement on public validation and redemption routes only.
 
 Redemption requests use limited-use tokens and the backend consumes them to add replay protection.

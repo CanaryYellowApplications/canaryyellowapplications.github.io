@@ -7,7 +7,7 @@ export const promoConfig = Object.freeze({
     projectId: "cya-promo-redemption",
     appId: "1:1077139467790:web:33c3e1016fa2a49360965f",
   }),
-  appCheckSiteKey: "",
+  appCheckSiteKey: "6LcPFTwuAAAAACRAtohci1YuOc3wykKwMcvaLfiQ",
 });
 
 export function promoServiceIsConfigured() {
