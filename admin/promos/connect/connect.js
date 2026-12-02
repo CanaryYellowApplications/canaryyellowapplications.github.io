@@ -57,32 +57,32 @@ async function authorize() {
       );
       currentUser = credential.user;
     }
-    status.textContent = "Authorizing Claim Token Manager…";
+    status.textContent = "Authorizing Campaign Manager…";
     const authorization = await currentUser.getIdToken();
     const result = await callPromoApi("/admin/desktop/authorize", {
       authorization,
       body: request,
     });
-    status.textContent = "Authorization complete. Returning to Claim Token Manager…";
+    status.textContent = "Authorization complete. Returning to Campaign Manager…";
     window.location.assign(
       callbackUrl({ code: result.code, state: result.state }),
     );
   } catch (caught) {
-    showError(caught?.message ?? "Claim Token Manager could not be authorized.");
+  showError(caught?.message ?? "Campaign Manager could not be authorized.");
     authorizeButton.disabled = false;
     cancelButton.disabled = false;
   }
 }
 
 if (!requestIsValid()) {
-  showError("This connection request is invalid or has expired. Return to Claim Token Manager and try again.");
+  showError("This connection request is invalid or has expired. Return to Campaign Manager and try again.");
   authorizeButton.disabled = true;
   cancelButton.disabled = true;
 } else {
   const auth = getAuth(getPromoFirebaseApp());
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
-    authorizeButton.textContent = user ? "Authorize Claim Token Manager" : "Sign in and authorize";
+    authorizeButton.textContent = user ? "Authorize Campaign Manager" : "Sign in and authorize";
   });
 }
 

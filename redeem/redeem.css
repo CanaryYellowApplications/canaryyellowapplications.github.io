@@ -198,7 +198,7 @@ legend {
 
 .primary-button:focus-visible,
 .text-button:focus-visible,
-.platform-option input:focus-visible + span,
+.product-option input:focus-visible + .product-option-card,
 .acknowledgement input:focus-visible {
   outline: 3px solid var(--yellow-strong);
   outline-offset: 3px;
@@ -227,14 +227,14 @@ legend {
   margin-bottom: 1.5rem;
 }
 
-.product-name {
+.campaign-name {
   margin-bottom: 0.15rem;
   color: var(--ink);
   font-size: 1.2rem;
   font-weight: 800;
 }
 
-.promotion-name {
+.campaign-description {
   margin-bottom: 0;
   font-size: 1rem;
 }
@@ -246,40 +246,60 @@ fieldset {
   border: 0;
 }
 
-.platform-options {
+.product-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 0.65rem;
 }
 
-.platform-option {
+.product-option {
   position: relative;
   margin: 0;
 }
 
-.platform-option input {
+.product-option input {
   position: absolute;
   width: 1px;
   height: 1px;
   opacity: 0;
 }
 
-.platform-option span {
-  display: grid;
+.product-option-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
   min-height: 3.25rem;
-  place-items: center;
   padding: 0.7rem;
   border: 2px solid var(--line);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.62);
-  font-weight: 800;
   cursor: pointer;
 }
 
-.platform-option input:checked + span {
+.product-option-name {
+  font-weight: 800;
+}
+
+.product-option-platform {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.product-option input:checked + .product-option-card {
   border-color: var(--ink);
   background: var(--yellow);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+.product-option input:checked + .product-option-card .product-option-platform {
+  color: var(--ink);
+}
+
+.product-option-card:hover {
+  border-color: rgba(29, 19, 0, 0.5);
 }
 
 .one-time-warning {
@@ -409,7 +429,7 @@ fieldset {
     height: 3.5rem;
   }
 
-  .platform-options {
+  .product-options {
     grid-template-columns: 1fr;
   }
 }

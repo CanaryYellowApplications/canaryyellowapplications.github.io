@@ -12,7 +12,7 @@
     <title>Redeem Your App | Canary Yellow Applications</title>
     <meta
       name="description"
-      content="Exchange a Canary Yellow Applications claim token for an available app-store promo code."
+      content="Choose a CYA app and receive an available app-store promo code using your Campaign Token."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -39,30 +39,30 @@
 
         <section class="redemption-state" id="state-initial" aria-labelledby="initial-heading">
           <div class="state-copy">
-            <h2 id="initial-heading">Enter your claim token</h2>
+            <h2 id="initial-heading">Enter your Campaign Token</h2>
             <p>
-              Use the token printed on your Canary Yellow Applications card to receive one
-              available promo code.
+              Your Campaign Token opens the available CYA apps and platforms. Choose one to receive
+              an available promo code.
             </p>
           </div>
 
-          <form id="token-form" novalidate>
-            <label for="claim-token">Claim token</label>
+          <form id="campaign-token-form" novalidate>
+            <label for="campaign-token">Campaign Token</label>
             <input
               class="code-input"
-              id="claim-token"
-              name="claim-token"
+              id="campaign-token"
+              name="campaign-token"
               type="text"
               inputmode="text"
               autocomplete="off"
               autocapitalize="characters"
               spellcheck="false"
-              placeholder="CYA-SSM-FREE-7X4M9Q2K"
+              placeholder="SPRING26 or FRIENDS_7KQ2M9"
               aria-describedby="token-help token-error"
               required
             />
             <p class="field-help" id="token-help">
-              Capitalization does not matter. Spaces may be entered in place of hyphens.
+              Enter the Campaign Token as provided. Capitalization does not matter.
             </p>
             <p class="field-error" id="token-error" role="alert" hidden></p>
             <button class="primary-button" id="continue-button" type="submit">Continue</button>
@@ -76,27 +76,28 @@
           hidden
         >
           <button class="text-button" id="use-another-token" type="button">
-            &lt; Use a different token
+            &lt; Use a different Campaign Token
           </button>
 
           <div class="claim-summary">
-            <p class="eyebrow">Your claim</p>
-            <h2 id="valid-heading">Valid claim token</h2>
-            <p class="product-name" id="product-name"></p>
-            <p class="promotion-name" id="promotion-name"></p>
+            <p class="eyebrow">Your Campaign</p>
+            <h2 id="valid-heading">Choose your app</h2>
+            <p class="campaign-name" id="campaign-name"></p>
+            <p class="campaign-description" id="campaign-description"></p>
           </div>
 
           <form id="redeem-form" novalidate>
-            <fieldset id="platform-fieldset">
-              <legend>Choose your platform</legend>
-              <div class="platform-options" id="platform-options"></div>
+            <fieldset id="product-fieldset">
+              <legend>Choose an available app</legend>
+              <div class="product-options" id="product-options"></div>
             </fieldset>
 
             <aside class="one-time-warning" aria-labelledby="warning-heading">
               <h3 id="warning-heading">Important: your promo code will be shown only once.</h3>
               <p>
-                Copy or redeem the code before closing or refreshing this page. After this claim
-                token is redeemed, the promo code cannot be displayed again.
+                Copy or redeem this promo code before closing or refreshing this page. The issued
+                code cannot be displayed again. A reusable Campaign Token may allow another
+                redemption.
               </p>
             </aside>
 

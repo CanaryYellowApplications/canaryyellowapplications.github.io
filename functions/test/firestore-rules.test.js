@@ -24,10 +24,10 @@ test.after(async () => {
   await environment?.cleanup();
 });
 
-test("public users cannot read claim tokens or store codes", async () => {
+test("public users cannot read campaign tokens or promo codes", async () => {
   const database = environment.unauthenticatedContext().firestore();
-  await assertFails(getDoc(doc(database, "claimTokens", "CYA-SSM-FREE-7X4M9Q2K")));
-  await assertFails(getDoc(doc(database, "storeCodes", "code-1")));
+  await assertFails(getDoc(doc(database, "campaignTokens", "FRIENDS_7KQ2M9")));
+  await assertFails(getDoc(doc(database, "promoCodes", "fingerprint")));
 });
 
 test("authenticated clients cannot bypass the trusted backend", async () => {

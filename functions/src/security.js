@@ -61,7 +61,7 @@ export async function requirePromoAdmin(request, auth, allowedEmails = new Set()
   }
   const email = typeof decoded.email === "string" ? decoded.email.toLowerCase() : "";
   const allowedByEmail = decoded.email_verified === true && allowedEmails.has(email);
-  if (decoded.promoAdmin !== true && !allowedByEmail) {
+  if (decoded.promoAdmin !== true && decoded.promoDesktop !== true && !allowedByEmail) {
     throw new ServiceError("forbidden", 403);
   }
   return decoded;

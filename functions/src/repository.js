@@ -1,51 +1,71 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 
+import { auditEventExpiresAt } from "./retention.js";
+
 const NEVER_EXPIRES = Timestamp.fromDate(new Date("9999-12-31T23:59:59.999Z"));
 
 function dataFrom(snapshot) {
   return snapshot.exists ? { id: snapshot.id, ...snapshot.data() } : null;
 }
 
+function productReference(db, id) {
+  return db.collection("products").doc(String(id));
+}
+
+function campaignReference(db, id) {
+  return db.collection("campaigns").doc(String(id));
+}
+
+function campaignTokenReference(db, token) {
+  return db.collection("campaignTokens").doc(token);
+}
+
 export function createFirestoreRepository(db) {
   return {
-    async getClaimToken(token) {
-      return dataFrom(await db.collection("claimTokens").doc(token).get());
+    async getCampaignToken(token) {
+      return dataFrom(await campaignTokenReference(db, token).get());
     },
 
-    async getProduct(prefix) {
-      return dataFrom(await db.collection("products").doc(prefix).get());
+    async getCampaign(id) {
+      return dataFrom(await campaignReference(db, id).get());
     },
 
-    async getPromotion(prefix) {
-      return dataFrom(await db.collection("promotions").doc(prefix).get());
+    async getCampaignProducts(ids) {
+      if (!ids.length) return [];
+      const snapshots = await db.getAll(...ids.map((id) => productReference(db, id)));
+      return snapshots.map(dataFrom).filter(Boolean);
+    },
+
+    async hasAvailablePromoCode(productId, now = new Date()) {
+      const snapshot = await db
+        .collection("promoCodes")
+        .where("productId", "==", String(productId))
+        .where("status", "==", "available")
+        .where("expirationDateSort", ">", Timestamp.fromDate(now))
+        .limit(1)
+        .get();
+      return !snapshot.empty;
     },
 
     async runTransaction(operation) {
       return db.runTransaction(async (firestoreTransaction) => {
         const transaction = {
-          async getClaimToken(token) {
-            return dataFrom(
-              await firestoreTransaction.get(db.collection("claimTokens").doc(token)),
-            );
+          async getCampaignToken(token) {
+            return dataFrom(await firestoreTransaction.get(campaignTokenReference(db, token)));
           },
 
-          async getProduct(prefix) {
-            return dataFrom(
-              await firestoreTransaction.get(db.collection("products").doc(prefix)),
-            );
+          async getCampaign(id) {
+            return dataFrom(await firestoreTransaction.get(campaignReference(db, id)));
           },
 
-          async getPromotion(prefix) {
-            return dataFrom(
-              await firestoreTransaction.get(db.collection("promotions").doc(prefix)),
-            );
+          async getProduct(id) {
+            return dataFrom(await firestoreTransaction.get(productReference(db, id)));
           },
 
-          async findEligibleStoreCode(productPrefix, platform, now) {
+          async findAvailablePromoCode(productId, now) {
             const query = db
-              .collection("storeCodes")
-              .where("productPrefix", "==", productPrefix)
-              .where("platform", "==", platform)
+              .collection("promoCodes")
+              .where("productId", "==", String(productId))
               .where("status", "==", "available")
               .where("expirationDateSort", ">", Timestamp.fromDate(now))
               .orderBy("expirationDateSort", "asc")
@@ -55,37 +75,42 @@ export function createFirestoreRepository(db) {
             return snapshot.empty ? null : dataFrom(snapshot.docs[0]);
           },
 
-          async assignStoreCode(codeId, claimToken) {
-            firestoreTransaction.update(db.collection("storeCodes").doc(codeId), {
+          async assignPromoCode(codeId, campaignToken) {
+            firestoreTransaction.update(db.collection("promoCodes").doc(codeId), {
               status: "assigned",
-              assignedClaimToken: claimToken,
+              assignedCampaignToken: campaignToken,
               assignedAt: FieldValue.serverTimestamp(),
               updatedAt: FieldValue.serverTimestamp(),
             });
           },
 
-          async redeemClaimToken(token, storeCodeId, platform) {
-            firestoreTransaction.update(db.collection("claimTokens").doc(token), {
-              status: "redeemed",
-              selectedPlatform: platform,
-              assignedStoreCodeId: storeCodeId,
-              redeemedAt: FieldValue.serverTimestamp(),
+          async recordCampaignTokenRedemption(token, record) {
+            const update = {
+              redemptionCount: FieldValue.increment(1),
               updatedAt: FieldValue.serverTimestamp(),
-            });
+            };
+            if (record.type === "singleUse") {
+              update.status = "redeemed";
+              update.redeemedAt = FieldValue.serverTimestamp();
+            }
+            firestoreTransaction.update(campaignTokenReference(db, token), update);
           },
 
-          async createRedemption(token, redemption) {
-            firestoreTransaction.create(db.collection("redemptions").doc(token), {
+          async createRedemption(redemption) {
+            const reference = db.collection("redemptions").doc();
+            firestoreTransaction.create(reference, {
               ...redemption,
               redeemedAt: FieldValue.serverTimestamp(),
             });
             firestoreTransaction.create(db.collection("auditEvents").doc(), {
               type: "redemption_succeeded",
-              claimToken: token,
-              productPrefix: redemption.productPrefix,
-              promotionPrefix: redemption.promotionPrefix,
+              campaignToken: redemption.campaignToken,
+              campaignId: redemption.campaignId,
+              tokenType: redemption.tokenType,
+              productId: redemption.productId,
               platform: redemption.platform,
-              assignedStoreCodeId: redemption.assignedStoreCodeId,
+              promoCodeId: redemption.promoCodeId,
+              expiresAt: auditEventExpiresAt(),
               createdAt: FieldValue.serverTimestamp(),
             });
           },

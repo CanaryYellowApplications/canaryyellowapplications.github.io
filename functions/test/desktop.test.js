@@ -5,7 +5,6 @@ import test from "node:test";
 import {
   authorizeDesktop,
   exchangeDesktopCode,
-  publishClaimTokenBatch,
 } from "../src/desktop.js";
 
 function reference(collectionName, id) {
@@ -77,70 +76,4 @@ test("desktop exchange consumes the code and returns a Firebase custom token", a
   });
   assert.deepEqual(result, { customToken: "firebase-custom-token" });
   assert.equal(writes.some((write) => write.kind === "update"), true);
-});
-
-test("publisher canonicalizes local mixed-case tokens and creates an idempotency record", async () => {
-  const writes = [];
-  const db = {
-    collection: collectionFactory(writes),
-    getAll: async (...refs) => refs.map(() => ({ exists: true })),
-    runTransaction: async (operation) =>
-      operation({
-        get: async () => ({ exists: false }),
-        getAll: async (...refs) => refs.map(() => ({ exists: false })),
-        create: (ref, data) => writes.push({ ref, data }),
-      }),
-  };
-  const result = await publishClaimTokenBatch(
-    db,
-    { uid: "admin-1", email: "admin@example.com" },
-    {
-      mutationId: "mutation-1234567890",
-      batchId: "batch-1",
-      tokens: [
-        {
-          token: "CYA-SGM-L728-a2bc3d4e",
-          productPrefix: "SGM",
-          promotionPrefix: "L728",
-        },
-      ],
-    },
-  );
-  assert.deepEqual(result, {
-    published: 1,
-    alreadyPresent: 0,
-    total: 1,
-    batchId: "batch-1",
-  });
-  const claimWrite = writes.find(
-    (write) => write.ref.collectionName === "claimTokens",
-  );
-  assert.equal(claimWrite.ref.id, "CYA-SGM-L728-A2BC3D4E");
-  assert.equal(claimWrite.data.source, "claim-token-manager");
-  assert.equal(
-    writes.some((write) => write.ref.collectionName === "publisherMutations"),
-    true,
-  );
-});
-
-test("publisher rejects token metadata that does not match the token", async () => {
-  await assert.rejects(
-    () =>
-      publishClaimTokenBatch(
-        {},
-        { uid: "admin-1" },
-        {
-          mutationId: "mutation-1234567890",
-          batchId: "batch-1",
-          tokens: [
-            {
-              token: "CYA-SGM-L728-A2BC3D4E",
-              productPrefix: "OTHER",
-              promotionPrefix: "L728",
-            },
-          ],
-        },
-      ),
-    (error) => error.code === "token_metadata_mismatch",
-  );
 });

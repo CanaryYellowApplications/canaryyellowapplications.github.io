@@ -1,15 +1,11 @@
 {
   "indexes": [
     {
-      "collectionGroup": "storeCodes",
+      "collectionGroup": "promoCodes",
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "productPrefix",
-          "order": "ASCENDING"
-        },
-        {
-          "fieldPath": "platform",
+          "fieldPath": "productId",
           "order": "ASCENDING"
         },
         {
@@ -27,5 +23,12 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    {
+      "collectionGroup": "auditEvents",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    }
+  ]
 }

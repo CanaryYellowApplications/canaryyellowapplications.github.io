@@ -19,14 +19,14 @@ const elements = {
   initialState: document.querySelector("#state-initial"),
   validState: document.querySelector("#state-valid"),
   successState: document.querySelector("#state-success"),
-  tokenForm: document.querySelector("#token-form"),
-  tokenInput: document.querySelector("#claim-token"),
+  tokenForm: document.querySelector("#campaign-token-form"),
+  tokenInput: document.querySelector("#campaign-token"),
   tokenError: document.querySelector("#token-error"),
   continueButton: document.querySelector("#continue-button"),
-  productName: document.querySelector("#product-name"),
-  promotionName: document.querySelector("#promotion-name"),
-  platformFieldset: document.querySelector("#platform-fieldset"),
-  platformOptions: document.querySelector("#platform-options"),
+  campaignName: document.querySelector("#campaign-name"),
+  campaignDescription: document.querySelector("#campaign-description"),
+  productFieldset: document.querySelector("#product-fieldset"),
+  productOptions: document.querySelector("#product-options"),
   useAnotherToken: document.querySelector("#use-another-token"),
   redeemForm: document.querySelector("#redeem-form"),
   acknowledgement: document.querySelector("#one-time-acknowledgement"),
@@ -41,7 +41,7 @@ const elements = {
   serviceStatus: document.querySelector("#service-status"),
 };
 
-let validatedClaim = null;
+let validatedCampaign = null;
 let revealedCode = null;
 let codeCopied = false;
 
@@ -63,62 +63,78 @@ function showState(state) {
 }
 
 function resetToInitial() {
-  validatedClaim = null;
+  validatedCampaign = null;
   elements.tokenInput.value = "";
   elements.acknowledgement.checked = false;
   elements.revealButton.disabled = true;
-  elements.platformOptions.replaceChildren();
+  elements.productOptions.replaceChildren();
   showError(elements.tokenError, "");
   showError(elements.redeemError, "");
   showState("initial");
   elements.tokenInput.focus();
 }
 
-function renderPlatforms(platforms) {
-  elements.platformOptions.replaceChildren();
-  elements.platformFieldset.hidden = platforms.length === 1;
-
-  for (const [index, platform] of platforms.entries()) {
-    const details = platformDetails[platform];
+function renderProducts(products) {
+  elements.productOptions.replaceChildren();
+  for (const [index, product] of products.entries()) {
+    const details = platformDetails[product.platform];
     if (!details) continue;
 
     const label = document.createElement("label");
-    label.className = "platform-option";
+    label.className = "product-option";
     const input = document.createElement("input");
     input.type = "radio";
-    input.name = "platform";
-    input.value = platform;
-    input.checked = platforms.length === 1 || index === 0;
-    const text = document.createElement("span");
-    text.textContent = details.label;
-    label.append(input, text);
-    elements.platformOptions.append(label);
+    input.name = "product";
+    input.value = String(product.id);
+    input.checked = index === 0;
+    const card = document.createElement("span");
+    card.className = "product-option-card";
+    const name = document.createElement("span");
+    name.className = "product-option-name";
+    name.textContent = product.name;
+    const platform = document.createElement("span");
+    platform.className = "product-option-platform";
+    platform.textContent = details.label;
+    card.append(name, platform);
+    label.append(input, card);
+    elements.productOptions.append(label);
   }
 }
 
-function selectedPlatform() {
-  return elements.redeemForm.elements.platform?.value ?? null;
+function selectedProduct() {
+  const selectedId = elements.redeemForm.elements.product?.value;
+  return validatedCampaign?.products.find((product) => String(product.id) === selectedId) ?? null;
 }
 
 elements.tokenForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   showError(elements.tokenError, "");
-  const token = elements.tokenInput.value.trim();
-  if (!token) {
-    showError(elements.tokenError, "Enter the claim token from your card.");
+  const campaignToken = elements.tokenInput.value.trim();
+  if (!campaignToken) {
+    showError(elements.tokenError, "Enter the Campaign Token you were given.");
     elements.tokenInput.focus();
     return;
   }
 
   setBusy(elements.continueButton, true, "Checking…", "Continue");
-  elements.serviceStatus.textContent = "Checking your claim token…";
+  elements.serviceStatus.textContent = "Checking your Campaign Token…";
   try {
-    validatedClaim = await callPromoApi("/validate", { body: { token } });
-    elements.productName.textContent = validatedClaim.product.name;
-    elements.promotionName.textContent = validatedClaim.promotion.name;
-    renderPlatforms(validatedClaim.supportedPlatforms);
+    validatedCampaign = await callPromoApi("/validate", { body: { campaignToken } });
+    if (!validatedCampaign.products?.length) {
+      validatedCampaign = null;
+      showError(
+        elements.tokenError,
+        "This Campaign currently has no available apps. Please try again later.",
+      );
+      return;
+    }
+    elements.campaignName.textContent = validatedCampaign.campaign.name;
+    elements.campaignDescription.textContent = validatedCampaign.campaign.description || "";
+    elements.campaignDescription.hidden = !validatedCampaign.campaign.description;
+    renderProducts(validatedCampaign.products);
     elements.acknowledgement.checked = false;
     elements.revealButton.disabled = true;
+    showError(elements.redeemError, "");
     showState("valid");
     document.querySelector("#valid-heading").focus?.();
   } catch (error) {
@@ -139,16 +155,13 @@ elements.useAnotherToken.addEventListener("click", resetToInitial);
 elements.redeemForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   showError(elements.redeemError, "");
-  if (!validatedClaim || !elements.acknowledgement.checked) {
-    showError(
-      elements.redeemError,
-      "Acknowledge the one-time display warning before revealing your code.",
-    );
+  if (!validatedCampaign || !elements.acknowledgement.checked) {
+    showError(elements.redeemError, "Acknowledge the one-time display warning before revealing your code.");
     return;
   }
-  const platform = selectedPlatform();
-  if (!platform) {
-    showError(elements.redeemError, "Choose a platform before continuing.");
+  const product = selectedProduct();
+  if (!product) {
+    showError(elements.redeemError, "Choose an available app before continuing.");
     return;
   }
 
@@ -157,8 +170,8 @@ elements.redeemForm.addEventListener("submit", async (event) => {
   try {
     const result = await callPromoApi("/redeem", {
       body: {
-        token: validatedClaim.token,
-        platform,
+        campaignToken: validatedCampaign.campaignToken,
+        productId: String(product.id),
         acknowledged: true,
       },
       limitedUseAppCheck: true,
@@ -171,12 +184,12 @@ elements.redeemForm.addEventListener("submit", async (event) => {
     elements.instructions.textContent = platformDetails[result.platform].instructions;
     elements.copyStatus.textContent = "";
     elements.tokenInput.value = "";
-    validatedClaim = null;
+    validatedCampaign = null;
     showState("success");
     elements.revealedCode.focus();
   } catch (error) {
     showError(elements.redeemError, error.message);
-    if (error.code === "already_redeemed") {
+    if (["already_redeemed", "redemption_limit_reached"].includes(error.code)) {
       elements.revealButton.disabled = true;
     }
   } finally {

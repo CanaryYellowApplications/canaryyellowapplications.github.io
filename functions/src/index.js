@@ -8,8 +8,8 @@ import { logger } from "firebase-functions";
 import { defineBoolean, defineSecret, defineString } from "firebase-functions/params";
 import { onRequest } from "firebase-functions/v2/https";
 
-import { createAdminHandler } from "./admin.js";
-import { redeemClaim, validateClaim } from "./core.js";
+import { createCampaignManagerHandler } from "./campaign_manager.js";
+import { redeemCampaignToken, validateCampaignToken } from "./core.js";
 import { exchangeDesktopCode } from "./desktop.js";
 import { isServiceError, ServiceError } from "./errors.js";
 import { createFirestoreRepository } from "./repository.js";
@@ -96,39 +96,36 @@ function pathFor(request) {
 
 function publicErrorMessage(code) {
   const messages = {
-    invalid_token: "We could not find that claim token. Check the code and try again.",
+    invalid_token: "We could not find that Campaign Token. Check the code and try again.",
     already_redeemed:
-      "This claim token has already been redeemed. For security, its assigned promo code cannot be displayed again.",
+      "This Single-Use Campaign Token has already been redeemed. For security, its promo code cannot be displayed again.",
+    redemption_limit_reached: "This Campaign Token has reached its redemption limit.",
     no_inventory:
-      "This claim token is valid, but no promo codes are currently available for the selected platform. Please try again later.",
-    not_redeemable: "This claim token is not currently redeemable.",
-    unsupported_platform: "That platform is not available for this claim token.",
+      "No promo codes are currently available for that Product. Please choose another Product or try again later.",
+    not_redeemable: "This Campaign Token is not currently redeemable.",
+    product_not_available: "That Product is not currently available in this Campaign.",
+    unsupported_platform: "That platform is not available for this Product.",
     rate_limited: "Too many attempts. Please wait a while and try again.",
     unauthorized: "Sign in is required.",
     forbidden: "This account is not authorized to manage promo codes.",
     app_check_required: "The request could not be verified. Refresh the page and try again.",
     app_check_failed: "The request could not be verified. Refresh the page and try again.",
-    confirmation_required: "Please preview and confirm the import before continuing.",
     acknowledgement_required: "Acknowledge the one-time display warning before continuing.",
-    import_changed: "The inventory changed. Preview the import again before continuing.",
-    no_valid_rows: "There are no valid rows to import.",
     empty_import: "Enter or choose at least one row to import.",
-    import_too_large: "This import is too large. Split it into smaller files and try again.",
     too_many_import_rows: "Imports are limited to 400 rows at a time.",
-    invalid_csv: "The CSV file could not be parsed. Check its columns and quoting.",
-    missing_token_column: "Claim-token CSV files must contain a token column.",
-    missing_code_column: "Store-code CSV files must contain a code column.",
-    invalid_import_format: "Choose plain text, CSV, or automatic format detection.",
-    invalid_product_name: "Enter a product name of 80 characters or fewer.",
-    invalid_promotion_name: "Enter a promotion name of 80 characters or fewer.",
-    invalid_product_prefix: "Enter a valid product prefix.",
-    invalid_promotion_prefix: "Enter a valid promotion prefix.",
-    platform_required: "Choose at least one supported platform.",
+    invalid_product_name: "Enter a Product name of 80 characters or fewer.",
+    invalid_product_id: "The Product identifier is invalid.",
+    invalid_campaign_name: "Enter a Campaign name of 80 characters or fewer.",
+    invalid_campaign_code: "The Campaign ID is invalid.",
+    invalid_campaign_description: "The Campaign description is too long.",
+    campaign_requires_products: "Choose at least one Product for this Campaign.",
+    invalid_redemption_limit: "Enter a valid redemption limit greater than the current count.",
+    invalid_product: "Choose a valid Product.",
+    invalid_store_code: "A promo code has an invalid format.",
+    invalid_expiration_date: "A promo code has an invalid expiration date.",
+    unknown_product: "Create and publish the Product before publishing this Campaign or inventory.",
+    duplicate_existing: "One or more promo codes already exist in Firebase.",
     request_too_large: "The request is too large.",
-    prefix_locked: "Prefixes cannot be changed after creation.",
-    redeemed_token_locked: "Redeemed claim tokens cannot be reset.",
-    store_code_locked: "Assigned or expired store codes cannot be changed.",
-    store_code_expired: "An expired store code cannot be re-enabled.",
     desktop_code_invalid: "The desktop authorization could not be verified.",
     desktop_code_expired: "The desktop authorization expired. Start sign-in again.",
     invalid_desktop_state: "The desktop authorization request is invalid.",
@@ -138,11 +135,11 @@ function publicErrorMessage(code) {
     invalid_callback_port: "The desktop callback is invalid.",
     invalid_mutation_id: "The publishing request identifier is invalid.",
     invalid_batch_id: "The publishing batch identifier is invalid.",
-    duplicate_in_import: "The publishing batch contains a duplicate token.",
-    token_metadata_mismatch: "A token does not match its product or promotion.",
-    unknown_catalog_prefix: "Create and synchronize the product and promotion first.",
+    invalid_batch_size: "Campaign Token batches must contain between 1 and 10,000 Campaign Tokens.",
+    duplicate_in_import: "The publishing request contains duplicate records.",
+    token_metadata_mismatch: "A Campaign Token does not match its Campaign ID.",
     mutation_conflict: "That publishing request conflicts with an earlier request.",
-    token_conflict: "A token already exists with different catalog information.",
+    token_conflict: "A Campaign Token already exists with different Campaign information.",
     not_found: "The requested item could not be found.",
   };
   return messages[code] ?? "The request could not be completed.";
@@ -199,7 +196,7 @@ export const promoApi = onRequest(
 
       if (path.startsWith("/admin/")) {
         const admin = await requirePromoAdmin(request, auth, adminEmailAllowlist());
-        const result = await createAdminHandler({ db, consumeRateLimit })(
+        const result = await createCampaignManagerHandler({ db, consumeRateLimit })(
           request,
           admin,
           path,
@@ -217,12 +214,15 @@ export const promoApi = onRequest(
           await requireAppCheck(request, appCheck);
         }
         await consumeRateLimit(
-          "claim_validation",
+          "campaign_token_validation",
           requestSubject(request),
           15,
           5 * 60 * 1000,
         );
-        const result = await validateClaim(repository, request.body?.token);
+        const result = await validateCampaignToken(
+          repository,
+          request.body?.campaignToken,
+        );
         sendJson(response, 200, { data: result });
         return;
       }
@@ -232,7 +232,7 @@ export const promoApi = onRequest(
           await requireAppCheck(request, appCheck, { consume: true });
         }
         await consumeRateLimit(
-          "claim_redemption",
+          "campaign_token_redemption",
           requestSubject(request),
           6,
           15 * 60 * 1000,
@@ -240,10 +240,11 @@ export const promoApi = onRequest(
         if (request.body?.acknowledged !== true) {
           throw new ServiceError("acknowledgement_required", 400);
         }
-        const result = await redeemClaim(
+        const result = await redeemCampaignToken(
           repository,
-          request.body?.token,
-          request.body?.platform,
+          request.body?.campaignToken,
+          request.body?.productId,
+          request.body?.acknowledged,
         );
         sendJson(response, 200, { data: result });
         return;

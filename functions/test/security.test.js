@@ -54,6 +54,13 @@ test("authenticated promo admin is accepted", async () => {
   assert.equal(admin.uid, "admin-1");
 });
 
+test("desktop Campaign Manager custom claim is accepted", async () => {
+  const admin = await requirePromoAdmin(requestWithToken("valid"), {
+    verifyIdToken: async () => ({ uid: "desktop-admin", promoDesktop: true }),
+  });
+  assert.equal(admin.uid, "desktop-admin");
+});
+
 test("redemption consumes a limited-use App Check token", async () => {
   let receivedOptions;
   await requireAppCheck(
