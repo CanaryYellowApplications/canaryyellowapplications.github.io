@@ -2,7 +2,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 
 import { auditEventExpiresAt } from "./retention.js";
 
-const NEVER_EXPIRES = Timestamp.fromDate(new Date("9999-12-31T23:59:59.999Z"));
+export const PROMO_CODE_GRACE_PERIOD_MS = 24 * 60 * 60 * 1000;
 
 function dataFrom(snapshot) {
   return snapshot.exists ? { id: snapshot.id, ...snapshot.data() } : null;
@@ -37,11 +37,14 @@ export function createFirestoreRepository(db) {
     },
 
     async hasAvailablePromoCode(productId, now = new Date()) {
+      const minimumExpiration = Timestamp.fromDate(
+        new Date(now.getTime() + PROMO_CODE_GRACE_PERIOD_MS),
+      );
       const snapshot = await db
         .collection("promoCodes")
         .where("productId", "==", String(productId))
         .where("status", "==", "available")
-        .where("expirationDateSort", ">", Timestamp.fromDate(now))
+        .where("expiresAt", ">", minimumExpiration)
         .limit(1)
         .get();
       return !snapshot.empty;
@@ -63,12 +66,15 @@ export function createFirestoreRepository(db) {
           },
 
           async findAvailablePromoCode(productId, now) {
+            const minimumExpiration = Timestamp.fromDate(
+              new Date(now.getTime() + PROMO_CODE_GRACE_PERIOD_MS),
+            );
             const query = db
               .collection("promoCodes")
               .where("productId", "==", String(productId))
               .where("status", "==", "available")
-              .where("expirationDateSort", ">", Timestamp.fromDate(now))
-              .orderBy("expirationDateSort", "asc")
+              .where("expiresAt", ">", minimumExpiration)
+              .orderBy("expiresAt", "asc")
               .orderBy("importedAt", "asc")
               .limit(1);
             const snapshot = await firestoreTransaction.get(query);
@@ -120,8 +126,4 @@ export function createFirestoreRepository(db) {
       });
     },
   };
-}
-
-export function expirationSortValue(expirationDate) {
-  return expirationDate ? Timestamp.fromDate(expirationDate) : NEVER_EXPIRES;
 }

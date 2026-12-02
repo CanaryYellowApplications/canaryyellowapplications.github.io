@@ -13,7 +13,7 @@ import {
 import { ServiceError } from "./errors.js";
 import { authorizeDesktop } from "./desktop.js";
 import { auditEventExpiresAt } from "./retention.js";
-import { expirationSortValue } from "./repository.js";
+import { PROMO_CODE_GRACE_PERIOD_MS } from "./repository.js";
 
 const MAX_BATCH_ITEMS = 400;
 const MAX_PREVIEW_ITEMS = 2_500;
@@ -33,6 +33,18 @@ function assertMutationId(value) {
 
 function idempotencyHash(value) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
+}
+
+function parseExpirationDate(value) {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    throw new ServiceError("invalid_expiration_date", 400);
+  }
+  const date = new Date(`${text}T23:59:59.999Z`);
+  if (Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== text) {
+    throw new ServiceError("invalid_expiration_date", 400);
+  }
+  return date;
 }
 
 function snapshotData(snapshot) {
@@ -346,26 +358,22 @@ export async function importPromoCodes(db, admin, body) {
   const codes = Array.isArray(body?.codes) ? body.codes : [];
   if (!codes.length) throw new ServiceError("empty_import", 400);
   if (codes.length > MAX_BATCH_ITEMS) throw new ServiceError("too_many_import_rows", 400);
+  const productId = normalizeProductId(body?.productId);
+  const expirationDate = parseExpirationDate(body?.expirationDate);
+  if (expirationDate.getTime() <= Date.now() + PROMO_CODE_GRACE_PERIOD_MS) {
+    throw new ServiceError("expiration_within_24_hours", 400);
+  }
   const seen = new Set();
-  const cleanCodes = codes.map((item) => {
-    const code = normalizeStoreCode(item?.code);
+  const cleanCodes = codes.map((value) => {
+    const code = normalizeStoreCode(value);
     const id = codeFingerprint(code);
     if (seen.has(id)) throw new ServiceError("duplicate_in_import", 409);
     seen.add(id);
-    const productId = normalizeProductId(item?.productId);
-    let expirationDate = null;
-    if (item?.expirationDate) {
-      const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(item.expirationDate);
-      const parsed = new Date(dateOnly ? `${item.expirationDate}T23:59:59.999Z` : item.expirationDate);
-      if (Number.isNaN(parsed.valueOf())) throw new ServiceError("invalid_expiration_date", 400);
-      expirationDate = Timestamp.fromDate(parsed);
-    }
-    return { id, code, productId, expirationDate };
+    return { id, code };
   });
-  const requestHash = idempotencyHash(cleanCodes.map(({ code, productId, expirationDate }) => ({ code, productId, expirationDate: expirationDate?.toMillis?.() ?? null })));
+  const requestHash = idempotencyHash({ productId, expirationDate: expirationDate.toISOString(), codes: cleanCodes.map(({ code }) => code) });
   const mutationRef = db.collection("publisherMutations").doc(mutationId);
-  const productIds = [...new Set(cleanCodes.map((item) => item.productId))];
-  const productRefs = productIds.map((id) => db.collection("products").doc(id));
+  const productRef = db.collection("products").doc(productId);
   const codeRefs = cleanCodes.map((item) => db.collection("promoCodes").doc(item.id));
   return db.runTransaction(async (transaction) => {
     const mutation = await transaction.get(mutationRef);
@@ -374,24 +382,20 @@ export async function importPromoCodes(db, admin, body) {
       if (prior.adminUid !== admin.uid || prior.requestHash !== requestHash) throw new ServiceError("mutation_conflict", 409);
       return prior.result;
     }
-    const snapshots = await transaction.getAll(...productRefs, ...codeRefs);
-    const productSnapshots = snapshots.slice(0, productRefs.length);
-    const codeSnapshots = snapshots.slice(productRefs.length);
-    if (productSnapshots.some((snapshot) => !snapshot.exists)) throw new ServiceError("unknown_product", 409);
+    const snapshots = await transaction.getAll(productRef, ...codeRefs);
+    const productSnapshot = snapshots[0];
+    const codeSnapshots = snapshots.slice(1);
+    if (!productSnapshot.exists) throw new ServiceError("unknown_product", 409);
     if (codeSnapshots.some((snapshot) => snapshot.exists)) throw new ServiceError("duplicate_existing", 409);
-    const productsById = new Map(productSnapshots.map((snapshot) => [snapshot.id, snapshot.data()]));
-    const now = new Date();
+    const product = productSnapshot.data();
     cleanCodes.forEach((item, index) => {
-      const product = productsById.get(item.productId);
-      const expirationDateSort = expirationSortValue(item.expirationDate?.toDate?.() ?? null);
       transaction.create(codeRefs[index], {
         code: item.code,
         codeFingerprint: item.id,
-        productId: item.productId,
+        productId,
         platform: product.platform,
-        expirationDate: item.expirationDate,
-        expirationDateSort,
-        status: item.expirationDate && item.expirationDate.toDate() <= now ? "expired" : "available",
+        expiresAt: Timestamp.fromDate(expirationDate),
+        status: "available",
         assignedCampaignToken: null,
         assignedAt: null,
         importedAt: FieldValue.serverTimestamp(),
@@ -409,59 +413,35 @@ export async function previewPromoCodes(db, body) {
   const codes = Array.isArray(body?.codes) ? body.codes : [];
   if (!codes.length) throw new ServiceError("empty_import", 400);
   if (codes.length > MAX_PREVIEW_ITEMS) throw new ServiceError("too_many_import_rows", 400);
+  const productId = normalizeProductId(body?.productId);
+  const expirationDate = parseExpirationDate(body?.expirationDate);
+  const expirationTooSoon = expirationDate.getTime() <= Date.now() + PROMO_CODE_GRACE_PERIOD_MS;
 
   const seen = new Set();
-  const rows = codes.map((item, index) => {
+  const rows = codes.map((value, index) => {
     const issues = [];
     let code = null;
     let id = null;
-    let productId = null;
-    let expirationDate = null;
     try {
-      code = normalizeStoreCode(item?.code);
+      code = normalizeStoreCode(value);
       id = codeFingerprint(code);
     } catch {
       issues.push("malformed");
     }
-    try {
-      productId = normalizeProductId(item?.productId);
-    } catch {
-      issues.push("invalid_product_id");
-    }
-    if (item?.expirationDate) {
-      const raw = String(item.expirationDate);
-      const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw);
-      const parsed = new Date(dateOnly ? `${raw}T23:59:59.999Z` : raw);
-      if (Number.isNaN(parsed.valueOf())) issues.push("invalid_expiration_date");
-      else expirationDate = parsed;
-    }
+    if (expirationTooSoon) issues.push("expiration_within_24_hours");
     if (id && seen.has(id)) issues.push("duplicate_in_import");
     if (id) seen.add(id);
     return {
       row: index + 1,
       code,
       id,
-      productId,
-      expirationDate,
       maskedCode: code ? `${code.slice(0, 4)}••••${code.slice(-4)}` : null,
       issues,
     };
   });
 
-  const productIds = [...new Set(rows.map((row) => row.productId).filter(Boolean))];
-  const existingProducts = new Set();
-  for (let offset = 0; offset < productIds.length; offset += MAX_BATCH_ITEMS) {
-    const references = productIds
-      .slice(offset, offset + MAX_BATCH_ITEMS)
-      .map((id) => db.collection("products").doc(id));
-    const snapshots = await db.getAll(...references);
-    snapshots.forEach((snapshot) => {
-      if (snapshot.exists) existingProducts.add(snapshot.id);
-    });
-  }
-  for (const row of rows) {
-    if (row.productId && !existingProducts.has(row.productId)) row.issues.push("unknown_product");
-  }
+  const productSnapshot = await db.collection("products").doc(productId).get();
+  if (!productSnapshot.exists) throw new ServiceError("unknown_product", 409);
 
   const ids = [...new Set(rows.map((row) => row.id).filter(Boolean))];
   const existingCodes = new Set();

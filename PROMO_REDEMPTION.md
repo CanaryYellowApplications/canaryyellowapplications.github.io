@@ -18,7 +18,7 @@ The static site has one unlinked route, `/redeem/`. It calls the Firebase HTTPS 
 1. `POST /validate` with `{ "campaignToken": "SPRING26" }` returns the Campaign and Products that are active and have available promo codes.
 2. The customer chooses a Product and acknowledges the one-time display warning.
 3. `POST /redeem` with `{ "campaignToken": "SPRING26", "productId": "…", "acknowledged": true }` atomically assigns the earliest-expiring available promo code, increments the Campaign Token's redemption count, and writes one permanent redemption record.
-4. Only the successful response contains the full promo code. It is shown once in the current page session; the public flow cannot retrieve it again.
+4. Only the successful response contains the full promo code. It is shown once in the current page session; the public flow cannot retrieve it again. Codes with 24 hours or less remaining before their recorded expiration are excluded both when products are listed and when a code is assigned. Customers are told to redeem within 24 hours; the store expiration date remains authoritative.
 
 The final transaction verifies that the Campaign Token and Campaign are active, the Product belongs to that Campaign, and the Product still has inventory. Concurrent requests cannot assign the same promo code or exceed a Campaign Token's limit. A failed transaction changes nothing.
 
@@ -48,9 +48,11 @@ Reusable Campaign Token records are created only when explicitly activated. Thei
 
 ### `promoCodes/{SHA256_FINGERPRINT}`
 
-`code`, `codeFingerprint`, `productId`, `platform`, optional `expirationDate`, `expirationDateSort`, `status`, `assignedCampaignToken`, `assignedAt`, `importedAt`, `updatedAt`.
+`code`, `codeFingerprint`, `productId`, `platform`, required `expiresAt`, `status`, `assignedCampaignToken`, `assignedAt`, `importedAt`, `updatedAt`.
 
-The full promo code is kept only in this server-only collection. Status is `available`, `assigned`, or `expired`. A fingerprint prevents duplicate imports without placing promo-code text in document IDs.
+Campaign Manager requires one expiration date per import. It applies that date to every code in the import; the date is stored as the end of that UTC day. Promo codes are only eligible while `expiresAt` is more than 24 hours in the future.
+
+The full promo code is kept only in this server-only collection. Status is `available` or `assigned`; expiration eligibility is determined from `expiresAt`. A fingerprint prevents duplicate imports without placing promo-code text in document IDs.
 
 ### `redemptions/{AUTO_ID}`
 
@@ -73,8 +75,8 @@ Authenticated Campaign Manager endpoints:
 - `POST /admin/campaign-manager/catalog` publishes Product and Campaign metadata.
 - `POST /admin/campaign-manager/reusable-token` activates or deactivates a Campaign's one Reusable Campaign Token and preserves its redemption count.
 - `POST /admin/campaign-manager/single-use-batch` publishes up to 400 six-character Single-Use Campaign Tokens with a batch record.
-- `POST /admin/campaign-manager/promo-codes/preview` checks a file of up to 2,500 codes and returns masked row issues.
-- `POST /admin/campaign-manager/promo-codes` imports up to 400 promo codes for Products per atomic upload.
+- `POST /admin/campaign-manager/promo-codes/preview` checks up to 2,500 codes for one Product and one required shared expiration date, and returns masked row issues.
+- `POST /admin/campaign-manager/promo-codes` imports up to 400 promo codes for one Product with one required shared expiration date per atomic upload.
 
 Each write includes a mutation ID. Repeating the same request is safe; reusing an ID for different content is rejected. Full promo-code values are never returned by catalog or inventory operations.
 

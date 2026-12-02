@@ -5,7 +5,7 @@ import { deleteApp, initializeApp } from "firebase-admin/app";
 import { Timestamp, getFirestore } from "firebase-admin/firestore";
 
 import { redeemCampaignToken } from "../src/core.js";
-import { createFirestoreRepository, expirationSortValue } from "../src/repository.js";
+import { createFirestoreRepository } from "../src/repository.js";
 
 const projectId = "demo-cya-promo";
 let app;
@@ -50,14 +50,13 @@ async function seed({ tokenCount = 2, codeCount = 1, tokenType = "reusable" } = 
     });
   });
   for (let index = 1; index <= codeCount; index += 1) {
-    const expirationDate = new Date(`203${index}-01-01T00:00:00Z`);
+    const expiresAt = new Date(`203${index}-01-01T00:00:00Z`);
     batch.set(database.collection("promoCodes").doc(`code-${index}`), {
       code: `APPLE-CODE-${index}23`,
       productId: "10",
       platform: "ios",
       status: "available",
-      expirationDate: Timestamp.fromDate(expirationDate),
-      expirationDateSort: expirationSortValue(expirationDate),
+      expiresAt: Timestamp.fromDate(expiresAt),
       importedAt: Timestamp.fromMillis(index),
     });
   }

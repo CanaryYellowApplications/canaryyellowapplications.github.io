@@ -123,6 +123,7 @@ function publicErrorMessage(code) {
     invalid_product: "Choose a valid Product.",
     invalid_store_code: "A promo code has an invalid format.",
     invalid_expiration_date: "A promo code has an invalid expiration date.",
+    expiration_within_24_hours: "Choose a later expiration date. Promo codes must have more than 24 hours remaining when imported.",
     unknown_product: "Create and publish the Product before publishing this Campaign or inventory.",
     duplicate_existing: "One or more promo codes already exist in Firebase.",
     request_too_large: "The request is too large.",
