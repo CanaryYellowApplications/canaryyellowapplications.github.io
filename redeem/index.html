@@ -65,36 +65,28 @@
         <section
           class="redemption-state"
           id="state-valid"
-          aria-labelledby="valid-heading"
+          aria-label="Product selection"
           hidden
         >
-          <button class="text-button" id="use-another-token" type="button">
-            &lt; Use a different Token
-          </button>
-
-          <div class="claim-summary">
-            <p class="eyebrow">Your Campaign</p>
-            <h2 id="valid-heading">Choose your app</h2>
-            <p class="campaign-name" id="campaign-name"></p>
-            <p class="campaign-description" id="campaign-description"></p>
-          </div>
-
           <form id="redeem-form" novalidate>
-            <fieldset id="product-fieldset">
-              <legend>Choose an available app</legend>
-              <div class="product-options" id="product-options"></div>
+            <fieldset>
+              <legend>Choose an app</legend>
+              <div class="choice-options app-options" id="app-options"></div>
+            </fieldset>
+
+            <fieldset id="platform-fieldset" hidden>
+              <legend>Choose a platform</legend>
+              <div class="choice-options platform-options" id="platform-options"></div>
             </fieldset>
 
             <aside class="one-time-warning" aria-labelledby="warning-heading">
               <h3 id="warning-heading">Important: your promo code will be shown only once.</h3>
               <p>
-                Copy or redeem this promo code before closing or refreshing this page. The issued
-                code cannot be displayed again. A reusable Token may allow another
-                redemption.
+                Copy or redeem this promo code before closing or refreshing this page — it will
+                not be displayed again.
               </p>
               <p>
-                We only offer codes with at least 24 hours remaining before their store expiration.
-                Redeem your code within 24 hours of receiving it; the store expiration still applies.
+                Redeem your code within 24 hours of receiving it.
               </p>
             </aside>
 

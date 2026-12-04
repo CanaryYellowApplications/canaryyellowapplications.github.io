@@ -3,17 +3,33 @@ import { callPromoApi } from "/scripts/promo-api.js";
 const platformDetails = Object.freeze({
   ios: {
     label: "iOS",
+    icon: "apple",
     instructions: "Open the App Store, select your account, then choose Redeem Gift Card or Code.",
   },
   macos: {
     label: "macOS",
+    icon: "apple",
     instructions: "Open the App Store on your Mac, select your account, then choose Redeem Gift Card.",
   },
   android: {
     label: "Android",
+    icon: "play",
     instructions: "Open Google Play, select your profile, then choose Payments & subscriptions and Redeem code.",
   },
 });
+
+const appIcons = Object.freeze({
+  "the set lighting app": "/app-icons/the-set-lighting-app.png",
+  "screenglow mobile": "/app-icons/screenglow-mobile.png",
+  "rdm-it": "/app-icons/rdm-it.png",
+  "falsecolor+": "/app-icons/falsecolor-plus.png",
+  luxlog: "/app-icons/luxlog.png",
+  "screenglow desktop": "/app-icons/screenglow-desktop.png",
+  "patch parser": "/app-icons/patch-parser.png",
+});
+
+const appleIconPath =
+  "M15.21 3.84c.98-1.19 1.63-2.84 1.45-4.49-1.42.06-3.14.95-4.15 2.14-.91 1.05-1.71 2.73-1.5 4.33 1.58.12 3.2-.8 4.2-1.98Zm1.43 2.34c-2.29-.13-4.23 1.3-5.32 1.3-1.12 0-2.82-1.23-4.66-1.19-2.39.04-4.6 1.39-5.83 3.54-2.51 4.34-.65 10.73 1.8 14.27 1.19 1.74 2.62 3.66 4.5 3.59 1.8-.07 2.49-1.15 4.67-1.15 2.17 0 2.8 1.15 4.69 1.11 1.95-.03 3.18-1.73 4.37-3.47 1.38-2.01 1.94-3.97 1.97-4.08-.04-.01-3.77-1.45-3.81-5.76-.03-3.6 2.94-5.32 3.08-5.4-1.68-2.45-4.27-2.72-5.46-2.76Z";
 
 const elements = {
   initialState: document.querySelector("#state-initial"),
@@ -23,11 +39,9 @@ const elements = {
   tokenInput: document.querySelector("#campaign-token"),
   tokenError: document.querySelector("#token-error"),
   continueButton: document.querySelector("#continue-button"),
-  campaignName: document.querySelector("#campaign-name"),
-  campaignDescription: document.querySelector("#campaign-description"),
-  productFieldset: document.querySelector("#product-fieldset"),
-  productOptions: document.querySelector("#product-options"),
-  useAnotherToken: document.querySelector("#use-another-token"),
+  appOptions: document.querySelector("#app-options"),
+  platformFieldset: document.querySelector("#platform-fieldset"),
+  platformOptions: document.querySelector("#platform-options"),
   redeemForm: document.querySelector("#redeem-form"),
   acknowledgement: document.querySelector("#one-time-acknowledgement"),
   redeemError: document.querySelector("#redeem-error"),
@@ -56,54 +70,136 @@ function showError(element, message) {
   element.hidden = !message;
 }
 
+function normalizedAppName(name) {
+  return String(name ?? "").trim().toLocaleLowerCase().replace(/\s+/g, " ");
+}
+
+function appGroups(products) {
+  const groups = new Map();
+  for (const product of products) {
+    if (!platformDetails[product.platform]) continue;
+    const key = normalizedAppName(product.name);
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, { key, name: product.name.trim(), products: [] });
+    groups.get(key).products.push(product);
+  }
+  return [...groups.values()];
+}
+
+function platformIcon(platform) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", platform === "apple" ? "0 -1 24 28" : "0 0 24 24");
+  svg.setAttribute("class", `choice-icon choice-icon-${platform}`);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+
+  if (platform === "apple") {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", appleIconPath);
+    svg.append(path);
+    return svg;
+  }
+
+  const paths = [
+    ["#34a853", "M3.79 2.06 13.9 12 3.8 21.94a2.07 2.07 0 0 1-.3-1.1V3.17c0-.4.1-.78.29-1.11Z"],
+    ["#4285f4", "M17.05 15.1 5.76 22 14.6 13.3l2.45 1.8Z"],
+    ["#fbbc04", "M20.5 10.92c1.33.73 1.33 1.9 0 2.63l-3.44 2.1-2.82-2.07 2.81-2.77 3.45 2.11Z"],
+    ["#ea4335", "M17.06 8.83 14.25 11.6 5.76 3.99l11.3 4.84Z"],
+  ];
+  for (const [fill, data] of paths) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("fill", fill);
+    path.setAttribute("d", data);
+    svg.append(path);
+  }
+  return svg;
+}
+
 function showState(state) {
   elements.initialState.hidden = state !== "initial";
   elements.validState.hidden = state !== "valid";
   elements.successState.hidden = state !== "success";
 }
 
-function resetToInitial() {
-  validatedCampaign = null;
-  elements.tokenInput.value = "";
-  elements.acknowledgement.checked = false;
-  elements.revealButton.disabled = true;
-  elements.productOptions.replaceChildren();
-  showError(elements.tokenError, "");
-  showError(elements.redeemError, "");
-  showState("initial");
-  elements.tokenInput.focus();
-}
+function renderPlatforms(group) {
+  elements.platformOptions.replaceChildren();
+  elements.platformFieldset.hidden = !group;
+  if (!group) return;
 
-function renderProducts(products) {
-  elements.productOptions.replaceChildren();
+  const order = ["ios", "macos", "android"];
+  const products = [...group.products].sort(
+    (first, second) => order.indexOf(first.platform) - order.indexOf(second.platform),
+  );
   for (const [index, product] of products.entries()) {
     const details = platformDetails[product.platform];
-    if (!details) continue;
-
     const label = document.createElement("label");
-    label.className = "product-option";
+    label.className = "choice-option platform-option";
     const input = document.createElement("input");
     input.type = "radio";
     input.name = "product";
     input.value = String(product.id);
-    input.checked = index === 0;
+    input.checked = products.length === 1 && index === 0;
     const card = document.createElement("span");
-    card.className = "product-option-card";
-    const name = document.createElement("span");
-    name.className = "product-option-name";
-    name.textContent = product.name;
+    card.className = "choice-card platform-option-card";
+    card.append(platformIcon(details.icon));
     const platform = document.createElement("span");
-    platform.className = "product-option-platform";
     platform.textContent = details.label;
-    card.append(name, platform);
+    card.append(platform);
     label.append(input, card);
-    elements.productOptions.append(label);
+    elements.platformOptions.append(label);
   }
+  updateRevealButton();
+}
+
+function renderApps(products) {
+  const groups = appGroups(products);
+  elements.appOptions.replaceChildren();
+  for (const group of groups) {
+    const label = document.createElement("label");
+    label.className = "choice-option app-option";
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "app";
+    input.value = group.key;
+    input.checked = groups.length === 1;
+
+    const card = document.createElement("span");
+    card.className = "choice-card app-option-card";
+    const iconSource = appIcons[group.key];
+    if (iconSource) {
+      const icon = document.createElement("img");
+      icon.className = "app-option-icon";
+      icon.src = iconSource;
+      icon.alt = "";
+      icon.loading = "lazy";
+      card.append(icon);
+    } else {
+      const fallback = document.createElement("span");
+      fallback.className = "app-option-fallback";
+      fallback.setAttribute("aria-hidden", "true");
+      fallback.textContent = group.name.slice(0, 1).toLocaleUpperCase();
+      card.append(fallback);
+    }
+    const name = document.createElement("span");
+    name.className = "app-option-name";
+    name.textContent = group.name;
+    card.append(name);
+    label.append(input, card);
+    elements.appOptions.append(label);
+  }
+
+  const selected = groups.length === 1 ? groups[0] : null;
+  renderPlatforms(selected);
+  updateRevealButton();
 }
 
 function selectedProduct() {
   const selectedId = elements.redeemForm.elements.product?.value;
   return validatedCampaign?.products.find((product) => String(product.id) === selectedId) ?? null;
+}
+
+function updateRevealButton() {
+  elements.revealButton.disabled = !elements.acknowledgement.checked || !selectedProduct();
 }
 
 elements.tokenForm.addEventListener("submit", async (event) => {
@@ -128,15 +224,18 @@ elements.tokenForm.addEventListener("submit", async (event) => {
       );
       return;
     }
-    elements.campaignName.textContent = validatedCampaign.campaign.name;
-    elements.campaignDescription.textContent = validatedCampaign.campaign.description || "";
-    elements.campaignDescription.hidden = !validatedCampaign.campaign.description;
-    renderProducts(validatedCampaign.products);
     elements.acknowledgement.checked = false;
-    elements.revealButton.disabled = true;
+    renderApps(validatedCampaign.products);
+    updateRevealButton();
     showError(elements.redeemError, "");
+    window.history.pushState(
+      { redemptionStep: "products" },
+      "",
+      `${window.location.pathname}${window.location.search}#products`,
+    );
     showState("valid");
-    document.querySelector("#valid-heading").focus?.();
+    (elements.appOptions.querySelector('input[name="app"]:checked') ??
+      elements.appOptions.querySelector('input[name="app"]'))?.focus();
   } catch (error) {
     showError(elements.tokenError, error.message);
     elements.tokenInput.select();
@@ -146,11 +245,32 @@ elements.tokenForm.addEventListener("submit", async (event) => {
   }
 });
 
-elements.acknowledgement.addEventListener("change", () => {
-  elements.revealButton.disabled = !elements.acknowledgement.checked;
+elements.appOptions.addEventListener("change", (event) => {
+  const input = event.target;
+  if (!input.matches('input[name="app"]')) return;
+  const group = appGroups(validatedCampaign?.products ?? []).find(
+    (candidate) => candidate.key === input.value,
+  );
+  renderPlatforms(group);
 });
 
-elements.useAnotherToken.addEventListener("click", resetToInitial);
+elements.platformOptions.addEventListener("change", updateRevealButton);
+elements.acknowledgement.addEventListener("change", updateRevealButton);
+
+window.addEventListener("popstate", (event) => {
+  if (event.state?.redemptionStep === "products" && validatedCampaign) {
+    showState("valid");
+    return;
+  }
+
+  elements.acknowledgement.checked = false;
+  elements.revealButton.disabled = true;
+  elements.appOptions.replaceChildren();
+  elements.platformOptions.replaceChildren();
+  elements.platformFieldset.hidden = true;
+  showError(elements.redeemError, "");
+  showState("initial");
+});
 
 elements.redeemForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -161,7 +281,7 @@ elements.redeemForm.addEventListener("submit", async (event) => {
   }
   const product = selectedProduct();
   if (!product) {
-    showError(elements.redeemError, "Choose an available app before continuing.");
+    showError(elements.redeemError, "Choose an available app and platform before continuing.");
     return;
   }
 
