@@ -4,17 +4,14 @@ const platformDetails = Object.freeze({
   ios: {
     label: "iOS",
     icon: "apple",
-    instructions: "Open the App Store, select your account, then choose Redeem Gift Card or Code.",
   },
   macos: {
     label: "macOS",
     icon: "apple",
-    instructions: "Open the App Store on your Mac, select your account, then choose Redeem Gift Card.",
   },
   android: {
     label: "Android",
     icon: "play",
-    instructions: "Open Google Play, select your profile, then choose Payments & subscriptions and Redeem code.",
   },
 });
 
@@ -39,6 +36,8 @@ const elements = {
   tokenInput: document.querySelector("#campaign-token"),
   tokenError: document.querySelector("#token-error"),
   continueButton: document.querySelector("#continue-button"),
+  campaignName: document.querySelector("#campaign-name"),
+  campaignDescription: document.querySelector("#campaign-description"),
   appOptions: document.querySelector("#app-options"),
   platformFieldset: document.querySelector("#platform-fieldset"),
   platformOptions: document.querySelector("#platform-options"),
@@ -46,9 +45,11 @@ const elements = {
   acknowledgement: document.querySelector("#one-time-acknowledgement"),
   redeemError: document.querySelector("#redeem-error"),
   revealButton: document.querySelector("#reveal-button"),
+  successProductIcon: document.querySelector("#success-product-icon"),
   successProduct: document.querySelector("#success-product"),
+  successPlatformIcon: document.querySelector("#success-platform-icon"),
   successPlatform: document.querySelector("#success-platform"),
-  instructions: document.querySelector("#platform-instructions"),
+  instructionsLink: document.querySelector("#platform-instructions-link"),
   revealedCode: document.querySelector("#revealed-code"),
   copyButton: document.querySelector("#copy-button"),
   copyStatus: document.querySelector("#copy-status"),
@@ -224,6 +225,9 @@ elements.tokenForm.addEventListener("submit", async (event) => {
       );
       return;
     }
+    elements.campaignName.textContent = validatedCampaign.campaign.name;
+    elements.campaignDescription.textContent = validatedCampaign.campaign.description || "";
+    elements.campaignDescription.hidden = !validatedCampaign.campaign.description;
     elements.acknowledgement.checked = false;
     renderApps(validatedCampaign.products);
     updateRevealButton();
@@ -300,8 +304,22 @@ elements.redeemForm.addEventListener("submit", async (event) => {
     codeCopied = false;
     elements.revealedCode.textContent = revealedCode;
     elements.successProduct.textContent = result.productName;
-    elements.successPlatform.textContent = platformDetails[result.platform].label;
-    elements.instructions.textContent = platformDetails[result.platform].instructions;
+    const productIcon = appIcons[normalizedAppName(result.productName)];
+    if (productIcon) {
+      elements.successProductIcon.src = productIcon;
+      elements.successProductIcon.hidden = false;
+    } else {
+      elements.successProductIcon.removeAttribute("src");
+      elements.successProductIcon.hidden = true;
+    }
+    const platform = platformDetails[result.platform];
+    elements.successPlatformIcon.replaceChildren(platformIcon(platform.icon));
+    elements.successPlatform.textContent = platform.label;
+    const instructionsUrl = new URL("/promo_instructions.html", window.location.href);
+    instructionsUrl.searchParams.set("platform", result.platform);
+    elements.instructionsLink.href = instructionsUrl.toString();
+    elements.instructionsLink.textContent =
+      `Open ${platform.label} redemption instructions in a new tab`;
     elements.copyStatus.textContent = "";
     elements.tokenInput.value = "";
     validatedCampaign = null;

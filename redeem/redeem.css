@@ -4,7 +4,7 @@
   --ink-soft: rgba(29, 19, 0, 0.72);
   --card: rgba(255, 249, 226, 0.9);
   --line: rgba(29, 19, 0, 0.16);
-  --yellow: #f6ca35;
+  --yellow: #ffeb3b;
   --yellow-strong: #e4ad00;
   --danger: #8c2a13;
   --danger-bg: rgba(255, 225, 207, 0.82);
@@ -126,6 +126,20 @@ p {
 
 .redemption-state {
   padding: clamp(1.4rem, 5vw, 2.35rem);
+}
+
+.campaign-intro {
+  margin-bottom: 1.5rem;
+}
+
+.campaign-intro h2 {
+  margin-bottom: 0.35rem;
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  line-height: 1.12;
+}
+
+.campaign-intro p {
+  margin-bottom: 0;
 }
 
 label,
@@ -264,13 +278,10 @@ fieldset {
   gap: 0.9rem;
   min-height: 5rem;
   padding: 0.7rem 0.8rem;
-  border: 2px dashed rgba(29, 19, 0, 0.24);
+  border: 2px solid transparent;
   border-radius: 18px;
-  background: rgba(255, 252, 242, 0.66);
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    box-shadow 140ms ease;
+  background: transparent;
+  transition: background-color 140ms ease;
 }
 
 .app-option-icon,
@@ -319,16 +330,7 @@ fieldset {
 }
 
 .choice-option input:checked + .choice-card {
-  border-style: solid;
-  border-color: var(--ink);
   background: var(--yellow);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
-    0 0 0 3px rgba(246, 202, 53, 0.28);
-}
-
-.choice-option:hover .choice-card {
-  border-color: rgba(29, 19, 0, 0.55);
 }
 
 .choice-option input:focus-visible + .choice-card {
@@ -358,6 +360,10 @@ fieldset {
   font-size: 0.91rem;
 }
 
+.one-time-warning p + p {
+  margin-top: 0.65rem;
+}
+
 .acknowledgement {
   display: flex;
   align-items: flex-start;
@@ -381,17 +387,41 @@ fieldset {
   text-align: center;
 }
 
-.success-kicker {
-  margin-bottom: 0.45rem;
-  color: var(--success);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.success-product-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-bottom: 1.15rem;
 }
 
 .success-product {
-  margin-bottom: 1.15rem;
+  margin: 0;
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  font-weight: 750;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.success-product-icon {
+  width: 4rem;
+  height: 4rem;
+  flex: 0 0 auto;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.success-platform-icon {
+  display: grid;
+  width: 4rem;
+  height: 4rem;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.success-platform-icon .choice-icon {
+  width: 100%;
+  height: 100%;
 }
 
 .revealed-code {
@@ -435,8 +465,16 @@ fieldset {
   text-align: left;
 }
 
-.redemption-instructions p {
-  margin-bottom: 0;
+.instruction-link {
+  color: var(--ink);
+  font-weight: 750;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.instruction-link:focus-visible {
+  outline: 3px solid var(--yellow-strong);
+  outline-offset: 3px;
 }
 
 .service-status {

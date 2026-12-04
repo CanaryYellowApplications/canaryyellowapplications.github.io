@@ -9,7 +9,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.firebaseapp.com https://*.google.com; frame-src https://*.firebaseapp.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
-    <title>Redeem Your App | Canary Yellow Applications</title>
+    <title>Redeem Offer | Canary Yellow Applications</title>
     <meta
       name="description"
       content="Choose a CYA app and receive an available app-store promo code using your Token."
@@ -33,7 +33,7 @@
           />
           <div>
             <p class="eyebrow">Canary Yellow Applications</p>
-            <h1 id="page-title">Redeem Your App</h1>
+            <h1 id="page-title">Redeem Offer</h1>
           </div>
         </header>
 
@@ -68,6 +68,11 @@
           aria-label="Product selection"
           hidden
         >
+          <header class="campaign-intro">
+            <h2 id="campaign-name"></h2>
+            <p id="campaign-description" hidden></p>
+          </header>
+
           <form id="redeem-form" novalidate>
             <fieldset>
               <legend>Choose an app</legend>
@@ -108,9 +113,16 @@
           aria-labelledby="success-heading"
           hidden
         >
-          <p class="success-kicker">Redemption complete</p>
           <h2 id="success-heading">Your Promo Code</h2>
-          <p class="success-product" id="success-product"></p>
+          <div class="success-product-row">
+            <img class="success-product-icon" id="success-product-icon" alt="" hidden />
+            <p class="success-product" id="success-product"></p>
+            <span
+              class="success-platform-icon"
+              id="success-platform-icon"
+              aria-hidden="true"
+            ></span>
+          </div>
           <div class="revealed-code" id="revealed-code" tabindex="0" aria-label="Your promo code"></div>
           <button class="primary-button copy-button" id="copy-button" type="button">
             Copy Code
@@ -119,12 +131,18 @@
 
           <aside class="final-warning" aria-label="One-time display reminder">
             This code will not be shown again after you leave or refresh this page. Redeem it within
-            24 hours; its store expiration date still applies.
+            24 hours.
           </aside>
 
           <div class="redemption-instructions">
             <h3>Redeem with <span id="success-platform"></span></h3>
-            <p id="platform-instructions"></p>
+            <a
+              class="instruction-link"
+              id="platform-instructions-link"
+              href="/promo_instructions.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            ></a>
           </div>
         </section>
 
