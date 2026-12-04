@@ -128,14 +128,6 @@ p {
   padding: clamp(1.4rem, 5vw, 2.35rem);
 }
 
-.state-copy {
-  margin-bottom: 1.5rem;
-}
-
-.state-copy p {
-  margin-bottom: 0;
-}
-
 label,
 legend {
   display: block;
@@ -161,6 +153,28 @@ legend {
 .code-input:focus {
   border-color: var(--ink);
   box-shadow: 0 0 0 4px rgba(246, 202, 53, 0.5);
+}
+
+.code-input::placeholder {
+  text-transform: none;
+}
+
+.token-entry-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.65rem;
+}
+
+.token-entry-row .code-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.token-entry-row .primary-button {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 7rem;
 }
 
 .field-help,

@@ -111,13 +111,13 @@ elements.tokenForm.addEventListener("submit", async (event) => {
   showError(elements.tokenError, "");
   const campaignToken = elements.tokenInput.value.trim();
   if (!campaignToken) {
-    showError(elements.tokenError, "Enter the Campaign Token you were given.");
+    showError(elements.tokenError, "Enter the Token you were given.");
     elements.tokenInput.focus();
     return;
   }
 
   setBusy(elements.continueButton, true, "Checking…", "Continue");
-  elements.serviceStatus.textContent = "Checking your Campaign Token…";
+  elements.serviceStatus.textContent = "Checking your Token…";
   try {
     validatedCampaign = await callPromoApi("/validate", { body: { campaignToken } });
     if (!validatedCampaign.products?.length) {

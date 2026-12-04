@@ -12,7 +12,7 @@
     <title>Redeem Your App | Canary Yellow Applications</title>
     <meta
       name="description"
-      content="Choose a CYA app and receive an available app-store promo code using your Campaign Token."
+      content="Choose a CYA app and receive an available app-store promo code using your Token."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -26,7 +26,7 @@
         <header class="brand-header">
           <img
             class="brand-mark"
-            src="/brand/cya-black_birdonly.png"
+            src="/brand/cya-black_birdonly-transparent.png"
             alt=""
             width="104"
             height="104"
@@ -37,35 +37,28 @@
           </div>
         </header>
 
-        <section class="redemption-state" id="state-initial" aria-labelledby="initial-heading">
-          <div class="state-copy">
-            <h2 id="initial-heading">Enter your Campaign Token</h2>
-            <p>
-              Your Campaign Token opens the available CYA apps and platforms. Choose one to receive
-              an available promo code.
-            </p>
-          </div>
-
+        <section class="redemption-state" id="state-initial">
           <form id="campaign-token-form" novalidate>
-            <label for="campaign-token">Campaign Token</label>
-            <input
-              class="code-input"
-              id="campaign-token"
-              name="campaign-token"
-              type="text"
-              inputmode="text"
-              autocomplete="off"
-              autocapitalize="characters"
-              spellcheck="false"
-              placeholder="SPRING26 or FRIENDS_7KQ2M9"
-              aria-describedby="token-help token-error"
-              required
-            />
-            <p class="field-help" id="token-help">
-              Enter the Campaign Token as provided. Capitalization does not matter.
-            </p>
+            <label for="campaign-token">Token</label>
+            <div class="token-entry-row">
+              <input
+                class="code-input"
+                id="campaign-token"
+                name="campaign-token"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                placeholder="Enter token here…"
+                aria-describedby="token-error"
+                required
+              />
+              <button class="primary-button" id="continue-button" type="submit">
+                Continue
+              </button>
+            </div>
             <p class="field-error" id="token-error" role="alert" hidden></p>
-            <button class="primary-button" id="continue-button" type="submit">Continue</button>
           </form>
         </section>
 
@@ -76,7 +69,7 @@
           hidden
         >
           <button class="text-button" id="use-another-token" type="button">
-            &lt; Use a different Campaign Token
+            &lt; Use a different Token
           </button>
 
           <div class="claim-summary">
@@ -96,7 +89,7 @@
               <h3 id="warning-heading">Important: your promo code will be shown only once.</h3>
               <p>
                 Copy or redeem this promo code before closing or refreshing this page. The issued
-                code cannot be displayed again. A reusable Campaign Token may allow another
+                code cannot be displayed again. A reusable Token may allow another
                 redemption.
               </p>
               <p>
