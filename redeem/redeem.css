@@ -32,9 +32,7 @@ body {
   min-height: 100svh;
   margin: 0;
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
-  background:
-    radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.72), transparent 38rem),
-    var(--page-bg);
+  background: var(--page-bg);
 }
 
 button,
@@ -615,6 +613,18 @@ fieldset {
   color: var(--ink-soft);
   font-size: 0.82rem;
   text-align: center;
+}
+
+@media (max-width: 640px) {
+  .app-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-choice:last-child:nth-child(odd) {
+    grid-column: auto;
+    justify-self: stretch;
+    width: 100%;
+  }
 }
 
 @media (max-width: 520px) {
