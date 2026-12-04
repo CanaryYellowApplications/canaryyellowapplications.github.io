@@ -254,6 +254,10 @@ fieldset {
   margin-inline: auto;
 }
 
+.app-options:focus {
+  outline: none;
+}
+
 .app-choice:last-child:nth-child(odd) {
   grid-column: 1 / -1;
   justify-self: center;
@@ -419,7 +423,8 @@ fieldset {
 }
 
 .one-time-warning {
-  display: flex;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
   align-items: center;
   gap: 0.7rem;
   margin: 0 0 1rem;
@@ -538,7 +543,8 @@ fieldset {
 }
 
 .final-warning {
-  display: flex;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
   align-items: center;
   gap: 0.7rem;
   margin: 0.8rem 0 1.35rem;
@@ -551,9 +557,17 @@ fieldset {
   line-height: 1.45;
 }
 
+.final-warning-copy {
+  min-width: 0;
+  text-align: left;
+}
+
 .warning-icon {
-  width: 2rem;
-  height: 2rem;
+  display: block;
+  width: 32px;
+  height: 32px;
+  max-width: 32px;
+  max-height: 32px;
   flex: 0 0 auto;
   color: var(--danger);
 }

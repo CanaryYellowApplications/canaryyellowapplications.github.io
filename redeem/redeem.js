@@ -323,8 +323,7 @@ elements.tokenForm.addEventListener("submit", async (event) => {
       `${window.location.pathname}${window.location.search}#products`,
     );
     showState("valid");
-    (elements.appOptions.querySelector('input[name="app"]:checked') ??
-      elements.appOptions.querySelector('input[name="app"]'))?.focus();
+    elements.appOptions.focus();
   } catch (error) {
     showError(elements.tokenError, error.message);
     elements.tokenInput.select();
