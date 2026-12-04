@@ -319,6 +319,7 @@ fieldset {
 
 .app-option-icon {
   object-fit: cover;
+  background: var(--yellow);
   clip-path: inset(2% round 7px);
 }
 
@@ -501,6 +502,7 @@ fieldset {
   flex: 0 0 auto;
   border-radius: 16px;
   object-fit: cover;
+  background: var(--yellow);
 }
 
 .success-platform-icon {

@@ -43,7 +43,7 @@ function createAppRow(app) {
   name.textContent = app.name;
   const description = document.createElement("span");
   description.className = "app-desc";
-  description.textContent = app.shortBlurb || app.description || "";
+  description.textContent = app.description || app.shortBlurb || "";
   copy.append(name, description);
   row.append(copy);
 
