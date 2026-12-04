@@ -105,7 +105,7 @@ function appGroups(products) {
 
 function platformIcon(platform) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", platform === "apple" ? "0 -1 24 28" : "0 0 24 24");
+  svg.setAttribute("viewBox", platform === "apple" ? "0 -1 24 30" : "0 0 24 24");
   svg.setAttribute("class", `choice-icon choice-icon-${platform}`);
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
