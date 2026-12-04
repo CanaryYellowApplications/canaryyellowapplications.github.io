@@ -25,6 +25,23 @@ const appIcons = Object.freeze({
   "patch parser": "/app-icons/patch-parser.png",
 });
 
+const appDescriptions = Object.freeze({
+  "the set lighting app":
+    "Set Lighting pocket resource. All the digital tools the modern Set Lighting Technician will need in the field and back in the truck. Databases! Formulas! Diagnostics! Reference Materials!",
+  "screenglow mobile":
+    "Mobile device luminaire. Fully functional tool for filmmakers to use their iOS device screen as a lighting device. Useful for both illumination from the display and as a screen chroma key. Modes include CCT, RGB, HSL, Party FX, TV FX, and DMX control via Art-Net or sACN traffic on the connected network.",
+  "rdm-it":
+    "Field controller and diagnostics for set lighting technicians. Discover RDM devices, inspect and configure responder settings, and troubleshoot Art-Net gateways and RDMnet networks.",
+  "falsecolor+":
+    "Image analytics. Analyze and export any image with tools like False Color, Zebra, Histogram, Waveform, Vectorscope, and Zone Analysis, with support for adding and managing LUTs.",
+  luxlog:
+    "Lighting Setup Logger. Keep track of every detail of your lighting setup. Includes inputs for illuminant color, brightness, DMX, modifiers, and positions, as well as camera settings, attachments, and more.",
+  "screenglow desktop":
+    "Desktop Screen Luminaire. Fully functional tool for filmmakers to use their Mac screen as a lighting device. Useful for both illumination from the display and as a screen chroma key. Modes include CCT, RGB, HSL, Party FX, TV FX, and DMX control via Art-Net or sACN traffic on the connected network. Overlays include tracking marks and corner marks, plus display masks at various aspect ratios.",
+  "patch parser":
+    "Lighting Patch Utility. Import lighting patch data from many popular lighting consoles and platforms, then export clean patch documents in formats including PDF, CSV, HTML, JSON, and XLSX.",
+});
+
 const appleIconPath =
   "M15.21 3.84c.98-1.19 1.63-2.84 1.45-4.49-1.42.06-3.14.95-4.15 2.14-.91 1.05-1.71 2.73-1.5 4.33 1.58.12 3.2-.8 4.2-1.98Zm1.43 2.34c-2.29-.13-4.23 1.3-5.32 1.3-1.12 0-2.82-1.23-4.66-1.19-2.39.04-4.6 1.39-5.83 3.54-2.51 4.34-.65 10.73 1.8 14.27 1.19 1.74 2.62 3.66 4.5 3.59 1.8-.07 2.49-1.15 4.67-1.15 2.17 0 2.8 1.15 4.69 1.11 1.95-.03 3.18-1.73 4.37-3.47 1.38-2.01 1.94-3.97 1.97-4.08-.04-.01-3.77-1.45-3.81-5.76-.03-3.6 2.94-5.32 3.08-5.4-1.68-2.45-4.27-2.72-5.46-2.76Z";
 
@@ -48,7 +65,6 @@ const elements = {
   successProductIcon: document.querySelector("#success-product-icon"),
   successProduct: document.querySelector("#success-product"),
   successPlatformIcon: document.querySelector("#success-platform-icon"),
-  successPlatform: document.querySelector("#success-platform"),
   instructionsLink: document.querySelector("#platform-instructions-link"),
   revealedCode: document.querySelector("#revealed-code"),
   copyButton: document.querySelector("#copy-button"),
@@ -116,6 +132,51 @@ function platformIcon(platform) {
   return svg;
 }
 
+function appInfoIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", "app-info-icon");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+
+  const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  circle.setAttribute("cx", "12");
+  circle.setAttribute("cy", "12");
+  circle.setAttribute("r", "9");
+  circle.setAttribute("fill", "none");
+  circle.setAttribute("stroke", "currentColor");
+  circle.setAttribute("stroke-width", "2");
+  svg.append(circle);
+
+  const point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  point.setAttribute("cx", "12");
+  point.setAttribute("cy", "7.5");
+  point.setAttribute("r", "1.2");
+  point.setAttribute("fill", "currentColor");
+  svg.append(point);
+
+  const stem = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  stem.setAttribute("d", "M12 11v6");
+  stem.setAttribute("fill", "none");
+  stem.setAttribute("stroke", "currentColor");
+  stem.setAttribute("stroke-linecap", "round");
+  stem.setAttribute("stroke-width", "2");
+  svg.append(stem);
+  return svg;
+}
+
+function closeAppInfoPopovers(returnFocus = false) {
+  const openButtons = elements.appOptions.querySelectorAll(
+    '.app-info-button[aria-expanded="true"]',
+  );
+  for (const button of openButtons) {
+    button.setAttribute("aria-expanded", "false");
+    const popover = document.getElementById(button.getAttribute("aria-controls"));
+    if (popover) popover.hidden = true;
+    if (returnFocus) button.focus();
+  }
+}
+
 function showState(state) {
   elements.initialState.hidden = state !== "initial";
   elements.validState.hidden = state !== "valid";
@@ -155,7 +216,10 @@ function renderPlatforms(group) {
 function renderApps(products) {
   const groups = appGroups(products);
   elements.appOptions.replaceChildren();
-  for (const group of groups) {
+  for (const [index, group] of groups.entries()) {
+    const option = document.createElement("div");
+    option.className = "app-choice";
+
     const label = document.createElement("label");
     label.className = "choice-option app-option";
     const input = document.createElement("input");
@@ -186,7 +250,28 @@ function renderApps(products) {
     name.textContent = group.name;
     card.append(name);
     label.append(input, card);
-    elements.appOptions.append(label);
+
+    const infoButton = document.createElement("button");
+    infoButton.className = "app-info-button";
+    infoButton.type = "button";
+    infoButton.setAttribute("aria-label", `About ${group.name}`);
+    infoButton.setAttribute("aria-haspopup", "dialog");
+    infoButton.setAttribute("aria-expanded", "false");
+    infoButton.setAttribute("aria-controls", `app-info-${index}`);
+    infoButton.append(appInfoIcon());
+
+    const infoPopover = document.createElement("div");
+    infoPopover.className = "app-info-popover";
+    infoPopover.id = `app-info-${index}`;
+    infoPopover.setAttribute("role", "dialog");
+    infoPopover.setAttribute("aria-label", `About ${group.name}`);
+    infoPopover.tabIndex = -1;
+    infoPopover.hidden = true;
+    infoPopover.textContent =
+      appDescriptions[group.key] ?? "More information about this app is not available yet.";
+
+    option.append(label, infoButton, infoPopover);
+    elements.appOptions.append(option);
   }
 
   const selected = groups.length === 1 ? groups[0] : null;
@@ -252,10 +337,42 @@ elements.tokenForm.addEventListener("submit", async (event) => {
 elements.appOptions.addEventListener("change", (event) => {
   const input = event.target;
   if (!input.matches('input[name="app"]')) return;
+  closeAppInfoPopovers();
   const group = appGroups(validatedCampaign?.products ?? []).find(
     (candidate) => candidate.key === input.value,
   );
   renderPlatforms(group);
+});
+
+elements.appOptions.addEventListener("click", (event) => {
+  const button = event.target.closest(".app-info-button");
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+
+  const isOpen = button.getAttribute("aria-expanded") === "true";
+  closeAppInfoPopovers();
+  if (isOpen) return;
+
+  button.setAttribute("aria-expanded", "true");
+  const popover = document.getElementById(button.getAttribute("aria-controls"));
+  if (popover) {
+    popover.hidden = false;
+    popover.focus();
+  }
+});
+
+document.addEventListener("click", (event) => {
+  const openButton = elements.appOptions.querySelector('.app-info-button[aria-expanded="true"]');
+  if (openButton && !openButton.closest(".app-choice")?.contains(event.target)) {
+    closeAppInfoPopovers();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (!elements.appOptions.querySelector('.app-info-button[aria-expanded="true"]')) return;
+  closeAppInfoPopovers(true);
 });
 
 elements.platformOptions.addEventListener("change", updateRevealButton);
@@ -314,12 +431,11 @@ elements.redeemForm.addEventListener("submit", async (event) => {
     }
     const platform = platformDetails[result.platform];
     elements.successPlatformIcon.replaceChildren(platformIcon(platform.icon));
-    elements.successPlatform.textContent = platform.label;
     const instructionsUrl = new URL("/promo_instructions.html", window.location.href);
     instructionsUrl.searchParams.set("platform", result.platform);
     elements.instructionsLink.href = instructionsUrl.toString();
     elements.instructionsLink.textContent =
-      `Open ${platform.label} redemption instructions in a new tab`;
+      `${platform.label} redemption instructions (click here)`;
     elements.copyStatus.textContent = "";
     elements.tokenInput.value = "";
     validatedCampaign = null;
