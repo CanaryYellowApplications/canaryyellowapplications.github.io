@@ -475,7 +475,7 @@ fieldset {
 
 .success-state > h2 {
   margin-bottom: 0.5rem;
-  font-size: clamp(1.35rem, 3.5vw, 1.8rem);
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
 }
 
 .success-product-row {
@@ -540,26 +540,6 @@ fieldset {
   font-weight: 800;
 }
 
-.final-warning {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  align-items: center;
-  gap: 0.7rem;
-  margin: 0.8rem 0 1.35rem;
-  padding: 0.75rem;
-  border-radius: 12px;
-  background: var(--danger-bg);
-  color: var(--danger);
-  font-size: 0.86rem;
-  font-weight: 700;
-  line-height: 1.45;
-}
-
-.final-warning-copy {
-  min-width: 0;
-  text-align: left;
-}
-
 .warning-icon {
   display: block;
   width: 32px;
@@ -568,17 +548,6 @@ fieldset {
   max-height: 32px;
   flex: 0 0 auto;
   color: var(--danger);
-}
-
-.final-warning-copy p {
-  margin: 0;
-  color: inherit;
-  font-size: inherit;
-  line-height: inherit;
-}
-
-.final-warning-copy p + p {
-  margin-top: 0.45rem;
 }
 
 .redemption-instructions {
@@ -616,6 +585,14 @@ fieldset {
 }
 
 @media (max-width: 640px) {
+  .token-entry-row {
+    flex-direction: column;
+  }
+
+  .token-entry-row .primary-button {
+    width: 100%;
+  }
+
   .app-options {
     grid-template-columns: minmax(0, 1fr);
   }
