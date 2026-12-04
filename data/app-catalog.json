@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "apps": [
+    {
+      "cyaAppId": "TSL",
+      "name": "The Set Lighting App",
+      "displayName": "Set Lighting",
+      "shortBlurb": "The ultimate pocket resource for the modern Set Lighting Technician.",
+      "description": "An all-in-one pocket resource for set lighting technicians, combining production calculators, fixture and reference databases, lighting-control tools, network diagnostics, and offline-capable field data.",
+      "icon": "/app-icons/tsl-80582e09c3fc.svg",
+      "platforms": [
+        {
+          "platform": "ios",
+          "storeUrl": "https://apps.apple.com/us/app/the-set-lighting-app/id6753724639"
+        },
+        {
+          "platform": "android",
+          "storeUrl": "https://play.google.com/store/apps/details?id=com.canaryyellowapplications.thesetlightingapp"
+        }
+      ]
+    },
+    {
+      "cyaAppId": "SGM",
+      "name": "ScreenGlow Mobile",
+      "displayName": "ScreenGlow",
+      "shortBlurb": "Turn any iOS device display into a fully-functional luminaire.",
+      "description": "A mobile screen-light utility that turns a device display into a controllable luminaire.",
+      "icon": "/app-icons/sgm-b5b927a37547.svg",
+      "platforms": [
+        {
+          "platform": "ios",
+          "storeUrl": "https://apps.apple.com/app/screenglow-mobile/id6757760487"
+        },
+        {
+          "platform": "android",
+          "storeUrl": "https://play.google.com/store/apps/details?id=com.canaryyellowapplications.screenglowmobile"
+        }
+      ]
+    },
+    {
+      "cyaAppId": "RDM",
+      "name": "RDM-It",
+      "displayName": "RDM-It",
+      "shortBlurb": "Discover, inspect, and configure RDM devices over Art-Net and RDMnet.",
+      "description": "Field controller and diagnostics app for set lighting technicians. Discover RDM devices, inspect and configure responder settings, and troubleshoot Art-Net gateways and RDMnet networks from your mobile device.",
+      "icon": "/app-icons/rdm-5a9b2857a9ec.svg",
+      "platforms": [
+        {
+          "platform": "ios",
+          "storeUrl": "https://apps.apple.com/us/app/rdm-it/id6806879317"
+        },
+        {
+          "platform": "android",
+          "storeUrl": "https://play.google.com/store/apps/details?id=com.canaryyellowapplications.rdmit&pcampaignid=web_share"
+        }
+      ]
+    },
+    {
+      "cyaAppId": "FCP",
+      "name": "FalseColor+",
+      "displayName": "FalseColor+",
+      "shortBlurb": "Analyze and export any image using tools like False Color, Zebra, and Histogram.",
+      "description": "An image-analysis and export tool for False Color, Zebra, Histogram, RGB Parade, and related exposure workflows.",
+      "icon": "/app-icons/fcp-653534261aac.svg",
+      "platforms": [
+        {
+          "platform": "ios",
+          "storeUrl": "https://apps.apple.com/app/falsecolor/id6757970490"
+        },
+        {
+          "platform": "android",
+          "storeUrl": "https://play.google.com/store/apps/details?id=com.canaryyellowapplications.falsecolorplus"
+        }
+      ]
+    },
+    {
+      "cyaAppId": "LUXL",
+      "name": "LuxLog",
+      "displayName": "LuxLog",
+      "shortBlurb": "Quickly and easily record the details of your lighting setups.",
+      "description": "A lighting-setup logging tool for recording, organizing, and exporting production lighting details.",
+      "icon": "/app-icons/luxl-c51989795a82.svg",
+      "platforms": [
+        {
+          "platform": "ios",
+          "storeUrl": "https://apps.apple.com/us/app/luxlog/id6755810780"
+        },
+        {
+          "platform": "android",
+          "storeUrl": "https://play.google.com/store/apps/details?id=com.canaryyellowapplications.luxlog.paid"
+        }
+      ]
+    },
+    {
+      "cyaAppId": "SGD",
+      "name": "ScreenGlow Desktop",
+      "displayName": "ScreenGlow",
+      "shortBlurb": "Turn any Mac display into a fully-functional luminaire.",
+      "description": "A macOS screen-light utility that turns a Mac display into a controllable luminaire.",
+      "icon": "/app-icons/sgd-6f19ceb1f8aa.svg",
+      "platforms": [
+        {
+          "platform": "macos",
+          "storeUrl": "https://apps.apple.com/app/screenglow-desktop/id6760210005"
+        }
+      ]
+    },
+    {
+      "cyaAppId": "PPAR",
+      "name": "Patch Parser",
+      "displayName": "Patch Parser",
+      "shortBlurb": "Patch parsing and exporting tools for lighting networks.",
+      "description": "Import, inspect, and export lighting patch data with tools built for practical production workflows. Patch Parser helps turn source files into clear, structured fixture information you can review, refine, and share.",
+      "icon": "/app-icons/ppar-6dbb6c3f8cda.svg",
+      "platforms": [
+        {
+          "platform": "macos",
+          "storeUrl": "https://apps.apple.com/us/app/patch-parser/id6768371316?mt=12"
+        }
+      ]
+    }
+  ]
+}

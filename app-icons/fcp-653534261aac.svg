@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6.9 2.8 80.7 80.7">
+  <defs>
+    <clipPath id="roundedFrameClip">
+      <rect x="16.462" y="18.215" width="61.559" height="49.903" rx="5.8" ry="5.8"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#roundedFrameClip)">
+  <path d="M73.328,69.621c-0.43-2.761-1.387-6.228-3.52-7.674c-3.797-2.578-5.161-2.453-8.1-3.709 c-3.325-1.418-7.171-3.299-7.352-4.43c-0.181-1.129-0.092-4.363-0.092-4.363s1.328-1.787,2.321-3.551 c0.996-1.764,1.222-4.793,1.402-6.465s0.927-4.559-0.769-8.676c-2.215-5.381-7.873-6.074-9.978-6.074 c-2.105,0-7.764,0.693-9.98,6.074c-1.695,4.117-0.947,7.004-0.767,8.676s0.405,4.701,1.4,6.465s2.322,3.551,2.322,3.551 s0.09,3.234-0.091,4.363c-0.181,1.131-4.027,3.012-7.353,4.43c-2.938,1.256-4.303,1.131-8.099,3.709 c-2.063,1.399-3.026,4.832-3.477,7.675L73.328,69.621z"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="41.305" y1="16.711" x2="79.525" y2="55.239"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="41.305" y1="16.711" x2="43.677" y2="19.103"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="14.962" y1="29.048" x2="55.853" y2="69.621"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="14.961" y1="48.234" x2="36.687" y2="69.621"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="69.78" y1="16.715" x2="79.522" y2="26.458"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="60.188" y1="16.715" x2="79.522" y2="36.05"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="21.81" y1="16.711" x2="75.551" y2="69.621"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="14.963" y1="57.829" x2="26.603" y2="69.134"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="15.261" y1="19.753" x2="65.227" y2="69.621"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="14.958" y1="38.638" x2="46.02" y2="69.621"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="31.408" y1="16.715" x2="79.522" y2="64.955"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="31.408" y1="16.715" x2="37.467" y2="22.774"/>
+  <line fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round" stroke-miterlimit="10" x1="50.929" y1="16.715" x2="79.522" y2="45.644"/>
+  </g>
+  <rect x="16.462" y="18.215" width="61.559" height="49.903" rx="5.8" ry="5.8" fill="none" stroke="#000000" stroke-width="3" stroke-linejoin="round"/>
+</svg>

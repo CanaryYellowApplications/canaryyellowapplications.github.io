@@ -1,5 +1,22 @@
 import { callPromoApi } from "/scripts/promo-api.js";
 
+let appCatalog = new Map();
+const catalogUrl = document.querySelector('meta[name="cya-app-catalog"]')?.content || "/data/app-catalog.json";
+const appCatalogReady = fetch(catalogUrl, { cache: "no-cache" })
+  .then((response) => {
+    if (!response.ok) throw new Error(`App catalog request failed (${response.status}).`);
+    return response.json();
+  })
+  .then((catalog) => {
+    if (catalog.schemaVersion !== 1 || !Array.isArray(catalog.apps)) {
+      throw new Error("The published app catalog has an unsupported format.");
+    }
+    appCatalog = new Map(catalog.apps.map((app) => [String(app.cyaAppId).toUpperCase(), app]));
+  })
+  .catch((error) => {
+    console.error("Could not load the public app catalog.", error);
+  });
+
 const platformDetails = Object.freeze({
   ios: {
     label: "iOS",
@@ -13,33 +30,6 @@ const platformDetails = Object.freeze({
     label: "Android",
     icon: "play",
   },
-});
-
-const appIcons = Object.freeze({
-  "the set lighting app": "/app-icons/the-set-lighting-app.png",
-  "screenglow mobile": "/app-icons/screenglow-mobile.png",
-  "rdm-it": "/app-icons/rdm-it.png",
-  "falsecolor+": "/app-icons/falsecolor-plus.png",
-  luxlog: "/app-icons/luxlog.png",
-  "screenglow desktop": "/app-icons/screenglow-desktop.png",
-  "patch parser": "/app-icons/patch-parser.png",
-});
-
-const appDescriptions = Object.freeze({
-  "the set lighting app":
-    "Set Lighting pocket resource. All the digital tools the modern Set Lighting Technician will need in the field and back in the truck. Databases! Formulas! Diagnostics! Reference Materials!",
-  "screenglow mobile":
-    "Mobile device luminaire. Fully functional tool for filmmakers to use their iOS device screen as a lighting device. Useful for both illumination from the display and as a screen chroma key. Modes include CCT, RGB, HSL, Party FX, TV FX, and DMX control via Art-Net or sACN traffic on the connected network.",
-  "rdm-it":
-    "Field controller and diagnostics for set lighting technicians. Discover RDM devices, inspect and configure responder settings, and troubleshoot Art-Net gateways and RDMnet networks.",
-  "falsecolor+":
-    "Image analytics. Analyze and export any image with tools like False Color, Zebra, Histogram, Waveform, Vectorscope, and Zone Analysis, with support for adding and managing LUTs.",
-  luxlog:
-    "Lighting Setup Logger. Keep track of every detail of your lighting setup. Includes inputs for illuminant color, brightness, DMX, modifiers, and positions, as well as camera settings, attachments, and more.",
-  "screenglow desktop":
-    "Desktop Screen Luminaire. Fully functional tool for filmmakers to use their Mac screen as a lighting device. Useful for both illumination from the display and as a screen chroma key. Modes include CCT, RGB, HSL, Party FX, TV FX, and DMX control via Art-Net or sACN traffic on the connected network. Overlays include tracking marks and corner marks, plus display masks at various aspect ratios.",
-  "patch parser":
-    "Lighting Patch Utility. Import lighting patch data from many popular lighting consoles and platforms, then export clean patch documents in formats including PDF, CSV, HTML, JSON, and XLSX.",
 });
 
 const appleIconPath =
@@ -87,17 +77,14 @@ function showError(element, message) {
   element.hidden = !message;
 }
 
-function normalizedAppName(name) {
-  return String(name ?? "").trim().toLocaleLowerCase().replace(/\s+/g, " ");
-}
-
 function appGroups(products) {
   const groups = new Map();
   for (const product of products) {
     if (!platformDetails[product.platform]) continue;
-    const key = normalizedAppName(product.name);
+    const key = String(product.cyaAppId ?? "").trim().toUpperCase();
     if (!key) continue;
-    if (!groups.has(key)) groups.set(key, { key, name: product.name.trim(), products: [] });
+    const metadata = appCatalog.get(key);
+    if (!groups.has(key)) groups.set(key, { key, name: metadata?.name || product.name.trim(), products: [] });
     groups.get(key).products.push(product);
   }
   return [...groups.values()];
@@ -230,7 +217,7 @@ function renderApps(products) {
 
     const card = document.createElement("span");
     card.className = "choice-card app-option-card";
-    const iconSource = appIcons[group.key];
+    const iconSource = appCatalog.get(group.key)?.icon;
     if (iconSource) {
       const icon = document.createElement("img");
       icon.className = "app-option-icon";
@@ -267,8 +254,7 @@ function renderApps(products) {
     infoPopover.setAttribute("aria-label", `About ${group.name}`);
     infoPopover.tabIndex = -1;
     infoPopover.hidden = true;
-    infoPopover.textContent =
-      appDescriptions[group.key] ?? "More information about this app is not available yet.";
+    infoPopover.textContent = appCatalog.get(group.key)?.description ?? "More information about this app is not available yet.";
 
     option.append(label, infoButton, infoPopover);
     elements.appOptions.append(option);
@@ -302,6 +288,7 @@ elements.tokenForm.addEventListener("submit", async (event) => {
   elements.serviceStatus.textContent = "Checking your Token…";
   try {
     validatedCampaign = await callPromoApi("/validate", { body: { campaignToken } });
+    await appCatalogReady;
     if (!validatedCampaign.products?.length) {
       validatedCampaign = null;
       showError(
@@ -420,7 +407,7 @@ elements.redeemForm.addEventListener("submit", async (event) => {
     codeCopied = false;
     elements.revealedCode.textContent = revealedCode;
     elements.successProduct.textContent = result.productName;
-    const productIcon = appIcons[normalizedAppName(result.productName)];
+    const productIcon = appCatalog.get(String(result.cyaAppId ?? "").toUpperCase())?.icon;
     if (productIcon) {
       elements.successProductIcon.src = productIcon;
       elements.successProductIcon.hidden = false;
