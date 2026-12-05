@@ -363,12 +363,6 @@ fieldset {
   max-width: calc(100% - 2.2rem);
 }
 
-.app-option-card {
-  min-height: 3.4rem;
-  gap: 0.55rem;
-  padding: 0.55rem 0.65rem;
-}
-
 .choice-card {
   display: flex;
   align-items: center;
@@ -381,6 +375,12 @@ fieldset {
   border-radius: 18px;
   background: transparent;
   transition: background-color 140ms ease;
+}
+
+.app-option-card {
+  min-height: 3.4rem;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
 }
 
 .app-option-icon,
