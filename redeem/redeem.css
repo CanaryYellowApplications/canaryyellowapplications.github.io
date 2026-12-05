@@ -50,14 +50,19 @@ button {
 
 .redemption-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
   min-height: 100svh;
+  width: 100%;
+  min-width: 0;
   place-items: center;
   padding: 1.25rem;
 }
 
 .redemption-shell {
   width: min(680px, 100%);
+  max-width: 100%;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 34px;
@@ -73,6 +78,11 @@ button {
   padding: 1.3rem 1.5rem;
   border-bottom: 1px solid var(--line);
   background: linear-gradient(145deg, rgba(255, 253, 243, 0.96), rgba(255, 225, 105, 0.72));
+}
+
+.brand-header > div,
+.redemption-state {
+  min-width: 0;
 }
 
 .brand-mark {
