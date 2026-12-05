@@ -169,12 +169,12 @@ legend {
   padding: 1rem;
   border: 1px solid rgba(29, 19, 0, 0.1);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.24);
+  background: transparent;
 }
 
 #redeem-form > .selection-panel > legend {
   margin-bottom: 0.8rem;
-  padding-inline: 0.2rem;
+  padding-inline: 0.65rem;
   font-size: clamp(1.08rem, 2.2vw, 1.25rem);
   font-weight: 850;
 }
@@ -306,7 +306,7 @@ fieldset {
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.25;
-  text-align: center;
+  text-align: left;
 }
 
 .app-category-options {
@@ -526,7 +526,7 @@ fieldset {
 
 .acknowledgement {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.7rem;
   margin: 0 0 1rem;
   padding: 0.3rem 0;
@@ -539,7 +539,7 @@ fieldset {
   width: 1.2rem;
   height: 1.2rem;
   flex: 0 0 auto;
-  margin: 0.05rem 0 0;
+  margin: 0;
   accent-color: var(--ink);
 }
 
@@ -589,8 +589,8 @@ fieldset {
 
 .success-platform-icon {
   display: grid;
-  width: 2rem;
-  height: 2rem;
+  width: 1.6rem;
+  height: 1.6rem;
   flex: 0 0 auto;
   place-items: center;
 }
@@ -624,6 +624,7 @@ fieldset {
 
 .success-state > .one-time-warning {
   margin-top: 1.25rem;
+  text-align: left;
 }
 
 .copy-status {
@@ -651,7 +652,7 @@ fieldset {
   align-items: center;
   min-width: 0;
   max-width: 100%;
-  gap: 1.5rem;
+  gap: 3rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
   text-align: center;

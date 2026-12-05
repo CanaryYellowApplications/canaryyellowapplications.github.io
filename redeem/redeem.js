@@ -260,7 +260,7 @@ function renderApps(products) {
 
   elements.appOptions.classList.toggle("categorized", showCategoryHeadings);
   if (showCategoryHeadings) {
-    for (const [category, title] of [["mobile", "Mobile apps"], ["desktop", "Desktop apps"]]) {
+    for (const [category, title] of [["mobile", "Mobile apps:"], ["desktop", "Desktop apps:"]]) {
       const section = document.createElement("section");
       section.className = "app-category";
       const heading = document.createElement("h3");
@@ -491,8 +491,10 @@ elements.redeemForm.addEventListener("submit", async (event) => {
     }
     const platform = platformDetails[result.platform];
     elements.successPlatformIcon.replaceChildren(platformIcon(platform.icon));
-    elements.directRedeemAction.hidden = !["ios", "android"].includes(result.platform);
-    elements.appleAppStoreRedeemLink.hidden = result.platform !== "ios";
+    elements.directRedeemAction.hidden = !["ios", "macos", "android"].includes(result.platform);
+    elements.appleAppStoreRedeemLink.hidden = !["ios", "macos"].includes(result.platform);
+    elements.appleAppStoreRedeemLink.textContent =
+      result.platform === "macos" ? "Redeem in the Mac App Store" : "Redeem in the App Store";
     elements.googlePlayRedeemLink.hidden = result.platform !== "android";
     if (result.platform === "android") {
       const googlePlayRedeemUrl = new URL("https://play.google.com/redeem");
