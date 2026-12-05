@@ -276,6 +276,37 @@ fieldset {
   outline: none;
 }
 
+.app-options.categorized {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-category {
+  display: grid;
+  min-width: 0;
+  gap: 0.45rem;
+}
+
+.app-category-heading {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.app-category-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  gap: 0.7rem;
+}
+
+.app-category-options .app-choice:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - 0.7rem) / 2);
+}
+
 .app-choice:last-child:nth-child(odd) {
   grid-column: 1 / -1;
   justify-self: center;
@@ -657,6 +688,16 @@ fieldset {
 
   .app-options {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-category-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-category-options .app-choice:last-child:nth-child(odd) {
+    grid-column: auto;
+    justify-self: stretch;
+    width: 100%;
   }
 
   .app-choice:last-child:nth-child(odd) {

@@ -32,6 +32,31 @@ const platformDetails = Object.freeze({
   },
 });
 
+const canonicalMobileAppOrder = [
+  "The Set Lighting App",
+  "ScreenGlow Mobile",
+  "Owner/Operator",
+  "RDM-It",
+  "OSC-It",
+  "FalseColor+",
+  "LuxLog",
+];
+const canonicalDesktopAppOrder = [
+  "ScreenGlow Desktop",
+  "Patch Parser",
+];
+const canonicalAppPresentationOrder = [
+  ...canonicalMobileAppOrder,
+  ...canonicalDesktopAppOrder,
+];
+const canonicalAppOrder = new Map(
+  canonicalAppPresentationOrder.map((name, index) => [normalizeAppName(name), index]),
+);
+const canonicalAppCategory = new Map([
+  ...canonicalMobileAppOrder.map((name) => [normalizeAppName(name), "mobile"]),
+  ...canonicalDesktopAppOrder.map((name) => [normalizeAppName(name), "desktop"]),
+]);
+
 const appleIconPath =
   "M15.21 3.84c.98-1.19 1.63-2.84 1.45-4.49-1.42.06-3.14.95-4.15 2.14-.91 1.05-1.71 2.73-1.5 4.33 1.58.12 3.2-.8 4.2-1.98Zm1.43 2.34c-2.29-.13-4.23 1.3-5.32 1.3-1.12 0-2.82-1.23-4.66-1.19-2.39.04-4.6 1.39-5.83 3.54-2.51 4.34-.65 10.73 1.8 14.27 1.19 1.74 2.62 3.66 4.5 3.59 1.8-.07 2.49-1.15 4.67-1.15 2.17 0 2.8 1.15 4.69 1.11 1.95-.03 3.18-1.73 4.37-3.47 1.38-2.01 1.94-3.97 1.97-4.08-.04-.01-3.77-1.45-3.81-5.76-.03-3.6 2.94-5.32 3.08-5.4-1.68-2.45-4.27-2.72-5.46-2.76Z";
 
@@ -79,6 +104,22 @@ function showError(element, message) {
   element.hidden = !message;
 }
 
+function normalizeAppName(name) {
+  return String(name ?? "")
+    .trim()
+    .replace(/\s+\((?:ios|macos|android)\)$/i, "")
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function appCategory(group) {
+  const canonicalCategory = canonicalAppCategory.get(normalizeAppName(group.name));
+  if (canonicalCategory) return canonicalCategory;
+  return group.products.some((product) => product.platform === "ios" || product.platform === "android")
+    ? "mobile"
+    : "desktop";
+}
+
 function appGroups(products) {
   const groups = new Map();
   for (const product of products) {
@@ -89,7 +130,11 @@ function appGroups(products) {
     if (!groups.has(key)) groups.set(key, { key, name: metadata?.name || product.name.trim(), products: [] });
     groups.get(key).products.push(product);
   }
-  return [...groups.values()];
+  return [...groups.values()].sort((first, second) => {
+    const firstOrder = canonicalAppOrder.get(normalizeAppName(first.name)) ?? Number.MAX_SAFE_INTEGER;
+    const secondOrder = canonicalAppOrder.get(normalizeAppName(second.name)) ?? Number.MAX_SAFE_INTEGER;
+    return firstOrder - secondOrder;
+  });
 }
 
 function platformIcon(platform) {
@@ -205,6 +250,29 @@ function renderPlatforms(group) {
 function renderApps(products) {
   const groups = appGroups(products);
   elements.appOptions.replaceChildren();
+  const categoryGroups = new Map([
+    ["mobile", groups.filter((group) => appCategory(group) === "mobile")],
+    ["desktop", groups.filter((group) => appCategory(group) === "desktop")],
+  ]);
+  const showCategoryHeadings = [...categoryGroups.values()].every((category) => category.length > 0);
+  const categoryOptions = new Map();
+
+  elements.appOptions.classList.toggle("categorized", showCategoryHeadings);
+  if (showCategoryHeadings) {
+    for (const [category, title] of [["mobile", "Mobile apps"], ["desktop", "Desktop apps"]]) {
+      const section = document.createElement("section");
+      section.className = "app-category";
+      const heading = document.createElement("h3");
+      heading.className = "app-category-heading";
+      heading.textContent = title;
+      const options = document.createElement("div");
+      options.className = "app-category-options";
+      section.append(heading, options);
+      elements.appOptions.append(section);
+      categoryOptions.set(category, options);
+    }
+  }
+
   for (const [index, group] of groups.entries()) {
     const option = document.createElement("div");
     option.className = "app-choice";
@@ -259,7 +327,10 @@ function renderApps(products) {
     infoPopover.textContent = appCatalog.get(group.key)?.description ?? "More information about this app is not available yet.";
 
     option.append(label, infoButton, infoPopover);
-    elements.appOptions.append(option);
+    const target = showCategoryHeadings
+      ? categoryOptions.get(appCategory(group))
+      : elements.appOptions;
+    target.append(option);
   }
 
   const selected = groups.length === 1 ? groups[0] : null;
