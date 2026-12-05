@@ -165,6 +165,12 @@ legend {
   font-weight: 700;
 }
 
+#redeem-form > fieldset:first-of-type > legend {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.08rem, 2.2vw, 1.25rem);
+  font-weight: 850;
+}
+
 .code-input {
   width: 100%;
   padding: 1rem 1.05rem;
@@ -288,8 +294,9 @@ fieldset {
 
 .app-category-heading {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 800;
+  padding-inline-start: 0.3rem;
+  font-size: 0.86rem;
+  font-weight: 700;
   line-height: 1.25;
   text-align: left;
 }
@@ -620,32 +627,30 @@ fieldset {
 
 .redemption-instructions {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
   max-width: 100%;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.6rem;
+  gap: 0.65rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
-  text-align: left;
-}
-
-.redemption-instructions h3 {
-  margin: 0;
+  text-align: center;
 }
 
 .instruction-link {
-  color: var(--ink);
-  font-weight: 750;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
 .direct-redeem-link {
-  display: inline-block;
+  display: inline-flex;
+  align-self: center;
   padding: 0.35rem 0.7rem;
   border-radius: 8px;
-  background: var(--yellow);
+  background: #ffeb3b;
   color: var(--ink);
   font-weight: 800;
   text-decoration: none;
@@ -656,11 +661,11 @@ fieldset {
 }
 
 .direct-redeem-link:hover {
-  background: var(--yellow-strong);
+  background: #ffeb3b;
 }
 
 .direct-redeem-link:focus-visible {
-  outline: 3px solid var(--yellow-strong);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 
