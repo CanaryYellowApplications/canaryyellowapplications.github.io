@@ -7,6 +7,7 @@
   --yellow: #ffeb3b;
   --yellow-strong: #e4ad00;
   --danger: #8c2a13;
+  --cya-warning-red: #d32f2f;
   --danger-bg: rgba(255, 225, 207, 0.82);
   --success: #285b34;
   --shadow: 0 28px 90px rgba(113, 76, 0, 0.18);
@@ -333,6 +334,11 @@ fieldset {
   max-width: 34rem;
 }
 
+.platform-options > .platform-option:only-child {
+  justify-self: center;
+  width: calc((100% - 0.7rem) / 2);
+}
+
 .choice-option {
   position: relative;
   display: block;
@@ -499,7 +505,9 @@ fieldset {
   grid-template-columns: 32px minmax(0, 1fr);
   align-items: center;
   gap: 0.7rem;
-  margin: 0 0 1rem;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto 1rem;
   padding: 1rem;
   border: 1px solid rgba(140, 42, 19, 0.28);
   border-radius: 16px;
@@ -511,12 +519,12 @@ fieldset {
 }
 
 .one-time-warning h3 {
-  color: var(--danger);
+  color: var(--cya-warning-red);
 }
 
 .one-time-warning p {
   margin-bottom: 0;
-  color: rgba(89, 27, 11, 0.82);
+  color: var(--cya-warning-red);
   font-size: 0.91rem;
 }
 
@@ -783,13 +791,13 @@ fieldset {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .app-category-options .app-choice:last-child:nth-child(odd) {
+  .app-category-options .app-choice:last-child:nth-child(odd):not(:only-child) {
     grid-column: auto;
     justify-self: stretch;
     width: 100%;
   }
 
-  .app-choice:last-child:nth-child(odd) {
+  .app-choice:last-child:nth-child(odd):not(:only-child) {
     grid-column: auto;
     justify-self: stretch;
     width: 100%;
