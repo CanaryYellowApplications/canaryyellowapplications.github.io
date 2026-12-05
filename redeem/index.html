@@ -18,8 +18,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/redeem/redeem.css?v=20261205-20" />
-    <script type="module" src="/redeem/redeem.js?v=20261205-10"></script>
+    <link rel="stylesheet" href="/redeem/redeem.css?v=20261205-24" />
+    <script type="module" src="/redeem/redeem.js?v=20261205-11"></script>
   </head>
   <body>
     <main class="redemption-page">
@@ -208,7 +208,9 @@
                 rel="noopener noreferrer"
                 hidden
               >
-                Redeem in the App Store
+                <span>Redeem in</span>
+                <span class="direct-redeem-store-icon" id="apple-store-icon"></span>
+                <span id="apple-app-store-name">the App Store</span>
               </a>
               <a
                 class="direct-redeem-link"
@@ -218,7 +220,9 @@
                 rel="noopener noreferrer"
                 hidden
               >
-                Redeem in Google Play
+                <span>Redeem in</span>
+                <span class="direct-redeem-store-icon" id="google-play-store-icon"></span>
+                <span>Google Play</span>
               </a>
               <svg class="direct-redeem-arrow arrow-toward-left" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M20 12H5m6-6-6 6 6 6" />

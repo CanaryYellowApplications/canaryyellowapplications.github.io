@@ -82,7 +82,10 @@ const elements = {
   successPlatformIcon: document.querySelector("#success-platform-icon"),
   directRedeemAction: document.querySelector("#direct-redeem-action"),
   appleAppStoreRedeemLink: document.querySelector("#apple-app-store-redeem-link"),
+  appleStoreIcon: document.querySelector("#apple-store-icon"),
+  appleAppStoreName: document.querySelector("#apple-app-store-name"),
   googlePlayRedeemLink: document.querySelector("#google-play-redeem-link"),
+  googlePlayStoreIcon: document.querySelector("#google-play-store-icon"),
   instructionsLink: document.querySelector("#platform-instructions-link"),
   revealedCode: document.querySelector("#revealed-code"),
   copyButton: document.querySelector("#copy-button"),
@@ -493,9 +496,11 @@ elements.redeemForm.addEventListener("submit", async (event) => {
     elements.successPlatformIcon.replaceChildren(platformIcon(platform.icon));
     elements.directRedeemAction.hidden = !["ios", "macos", "android"].includes(result.platform);
     elements.appleAppStoreRedeemLink.hidden = !["ios", "macos"].includes(result.platform);
-    elements.appleAppStoreRedeemLink.textContent =
-      result.platform === "macos" ? "Redeem in the Mac App Store" : "Redeem in the App Store";
+    elements.appleStoreIcon.replaceChildren(platformIcon("apple"));
+    elements.appleAppStoreName.textContent =
+      result.platform === "macos" ? "the Mac App Store" : "the App Store";
     elements.googlePlayRedeemLink.hidden = result.platform !== "android";
+    elements.googlePlayStoreIcon.replaceChildren(platformIcon("play"));
     if (result.platform === "android") {
       const googlePlayRedeemUrl = new URL("https://play.google.com/redeem");
       googlePlayRedeemUrl.searchParams.set("code", revealedCode);
