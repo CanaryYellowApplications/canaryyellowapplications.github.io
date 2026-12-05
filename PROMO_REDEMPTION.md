@@ -2,14 +2,15 @@
 
 ## Product model
 
-- A **Product** is one app on one platform. An app on iOS and Android has two Product records.
+- Fleet Manager is the source of truth for Product identity. A **CYA App ID** (`cyaAppId`) identifies an app across platforms; a **CYA Product ID** (`cyaProductId`) identifies that app on one platform. These internal IDs are separate from store IDs and package identifiers.
+- A **Product** is one app on one platform. An app on iOS and Android has two Product records. Every Fleet Manager app has a CYA App ID; a CYA Product ID is assigned when a platform has a store listing.
 - A **Campaign** has a Campaign ID, name, optional customer-facing description, active state, and its applicable Products.
 - A **Campaign Token** is the text a customer enters. It always opens a Campaign, then the customer chooses one available Product.
 - A Campaign ID is not redeemable by default. Activating the Campaign's optional Reusable Campaign Token makes the exact Campaign ID redeemable.
 - A Single-Use Campaign Token is the Campaign ID plus `_` and a fixed six-character suffix. It can be redeemed once.
 - Both Campaign Token types share the same promo-code inventory for each Product. Products with no available codes are omitted from the customer choices.
 
-Campaign Manager is the authoring surface. The website is the customer redemption surface. Firestore is the published source of truth. Browser clients never read or write Firestore directly.
+Fleet Manager owns the app and Product catalog. Campaign Manager reads that catalog and authors Campaigns, Campaign Tokens, and promo-code inventory. It does not create, edit, or archive Products. Firebase holds the published runtime catalog and redemption data. The website is the customer redemption surface. Browser clients never read or write Firestore directly.
 
 ## Customer redemption
 
@@ -24,11 +25,11 @@ The final transaction verifies that the Campaign Token and Campaign are active, 
 
 ## Firestore collections
 
-### `products/{PRODUCT_ID}`
+### `products/{CYA_PRODUCT_ID}`
 
-`id`, `name`, `platform`, `isActive`, `createdAt`, `updatedAt`
+`id`, `cyaProductId`, `cyaAppId`, `name`, `platform`, `isActive`, `createdAt`, `updatedAt`
 
-Product IDs are stable identifiers supplied by Campaign Manager. Product names may repeat across platforms.
+The document ID and `cyaProductId` are the stable Fleet Manager-assigned Product ID. Product names may repeat across platforms. `cyaAppId` connects platform-specific Products to the website's app icon and description records.
 
 ### `campaigns/{CAMPAIGN_ID}`
 
@@ -65,14 +66,20 @@ Permanent history: `campaignToken`, `campaignId`, `campaignName`, `tokenType`, `
 - `desktopAuthCodes/{SHA256_CODE}` stores short-lived, single-use PKCE authorization records for Campaign Manager sign-in.
 - `publisherMutations/{MUTATION_ID}` makes retried Campaign Manager publishing requests idempotent.
 
+Fleet Manager publishes the Product catalog. Campaign Manager saves Campaigns individually; a Campaign write cannot remove unrelated Campaigns. When an old Product document can be uniquely matched to an incoming CYA Product by app name and platform, its promo-code and redemption records have only their `productId` updated to the CYA Product ID. Code status, assignment, expiration, fingerprint, token, and redemption details are preserved. If records cannot be matched unambiguously, the publish is rejected before any writes. Campaign Token and batch records are not changed by Product catalog updates.
+
 ## Campaign Manager API
 
 The local utility signs in through the unlisted `/admin/promos/connect/` route using Google authentication and a PKCE loopback exchange. Its Firebase refresh token is stored in macOS Keychain. The management page at `/admin/promos/` is deprecated; browser-side administrative reads and writes are not part of the model.
 
+Campaign Manager creates and edits Campaign documents through authenticated Firebase endpoints. Firebase is the source of truth for Campaigns, Campaign Tokens, and Single-Use Campaign Token batches; the local SQLite database is only a UI cache and is refreshed from Firebase when Campaign Manager opens or returns to the Campaigns page. The Campaign Manager sync action refreshes that cache and never treats missing local rows as deletion requests. Fleet Manager remains authoritative for Apps and Products, which Campaign Manager reads and publishes separately.
+
 Authenticated Campaign Manager endpoints:
 
 - `GET /admin/campaign-manager/catalog` reads Products, Campaigns, and reusable-token status/counts.
-- `POST /admin/campaign-manager/catalog` publishes Product and Campaign metadata.
+- `POST /admin/campaign-manager/catalog` publishes Fleet Manager Product metadata only.
+- `POST /admin/campaign-manager/campaign` creates or updates one Campaign and its Product associations.
+- `POST /admin/campaign-manager/campaign-token-batch-details` reads a batch's Campaign Tokens for the authenticated utility.
 - `POST /admin/campaign-manager/reusable-token` activates or deactivates a Campaign's one Reusable Campaign Token and preserves its redemption count.
 - `POST /admin/campaign-manager/single-use-batch` publishes up to 400 six-character Single-Use Campaign Tokens with a batch record.
 - `POST /admin/campaign-manager/promo-codes/preview` checks up to 2,500 codes for one Product and one required shared expiration date, and returns masked row issues.
@@ -91,4 +98,4 @@ Each write includes a mutation ID. Repeating the same request is safe; reusing a
 
 ## Current implementation state
 
-The Firebase Functions, server-only Firestore rules, Campaign Manager publishing client, and `/redeem/` customer flow now use this Campaign model. The old browser admin page and claim-token API have been removed. The emulator checks verify private Firestore access, shared inventory assignment, and single-use concurrency. No production Campaigns or promo codes have been uploaded; the live service is ready for a first clean publish.
+The Firebase Functions, server-only Firestore rules, Fleet Manager catalog fields, Campaign Manager Firebase reader/writer, and `/redeem/` customer flow use this Campaign model. Fleet Manager remains the source of app and Product identity; Campaign Manager's Products page is a read-only view with promo-code import actions. Product catalog updates do not replace or remove Campaigns. The old browser admin page and claim-token API have been removed. No production catalog reset or publish is part of this code change.

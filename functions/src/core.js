@@ -5,7 +5,7 @@ import { ServiceError } from "./errors.js";
 export const PLATFORMS = Object.freeze(["ios", "macos", "android"]);
 export const PLATFORM_LABELS = Object.freeze({ ios: "iOS", macos: "macOS", android: "Android" });
 
-const CAMPAIGN_TOKEN_PATTERN = /^[A-Z][A-Z0-9]{1,19}(?:_[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6})?$/;
+const CAMPAIGN_TOKEN_PATTERN = /^[A-Z][A-Z0-9]{1,19}(?:[-_][ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6})?$/;
 const CAMPAIGN_CODE_PATTERN = /^[A-Z][A-Z0-9]{1,19}$/;
 const PRODUCT_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 const STORE_CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{2,126}[A-Za-z0-9]$/;
@@ -18,7 +18,7 @@ export function normalizeCampaignToken(value) {
 
 export function campaignCodeFromToken(value) {
   const token = normalizeCampaignToken(value);
-  return token.split("_", 1)[0];
+  return token.split(/[-_]/, 1)[0];
 }
 
 export function normalizeCampaignCode(value) {
@@ -95,6 +95,7 @@ export async function validateCampaignToken(repository, submittedToken, now = ne
     if (hasInventory > 0) {
       options.push({
         id: product.id,
+        cyaAppId: product.cyaAppId,
         name: product.name,
         platform: product.platform,
       });
@@ -154,6 +155,7 @@ export async function redeemCampaignToken(
     return {
       code: promoCode.code,
       platform: product.platform,
+      cyaAppId: product.cyaAppId,
       productName: product.name,
       campaignName: campaign.name,
     };

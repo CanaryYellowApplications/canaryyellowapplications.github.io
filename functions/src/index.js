@@ -96,13 +96,13 @@ function pathFor(request) {
 
 function publicErrorMessage(code) {
   const messages = {
-    invalid_token: "We could not find that Campaign Token. Check the code and try again.",
+    invalid_token: "We could not find that Token. Check the code and try again.",
     already_redeemed:
-      "This Single-Use Campaign Token has already been redeemed. For security, its promo code cannot be displayed again.",
-    redemption_limit_reached: "This Campaign Token has reached its redemption limit.",
+      "This Single-Use Token has already been redeemed. For security, its promo code cannot be displayed again.",
+    redemption_limit_reached: "This Token has reached its redemption limit.",
     no_inventory:
       "No promo codes are currently available for that Product. Please choose another Product or try again later.",
-    not_redeemable: "This Campaign Token is not currently redeemable.",
+    not_redeemable: "This Token is not currently redeemable.",
     product_not_available: "That Product is not currently available in this Campaign.",
     unsupported_platform: "That platform is not available for this Product.",
     rate_limited: "Too many attempts. Please wait a while and try again.",
@@ -124,7 +124,10 @@ function publicErrorMessage(code) {
     invalid_store_code: "A promo code has an invalid format.",
     invalid_expiration_date: "A promo code has an invalid expiration date.",
     expiration_within_24_hours: "Choose a later expiration date. Promo codes must have more than 24 hours remaining when imported.",
-    unknown_product: "Create and publish the Product before publishing this Campaign or inventory.",
+    unknown_product: "Refresh Products from Fleet Manager before publishing this Campaign or importing inventory.",
+    invalid_cya_app_id: "A Product has an invalid CYA App ID. Check the ID in Fleet Manager.",
+    invalid_cya_product_id: "A Product has an invalid CYA Product ID. Check the ID in Fleet Manager.",
+    unmapped_product_records: "Firebase has promo-code or redemption records for a Product that could not be matched by app name and platform. No catalog or inventory changes were made.",
     duplicate_existing: "One or more promo codes already exist in Firebase.",
     request_too_large: "The request is too large.",
     desktop_code_invalid: "The desktop authorization could not be verified.",
@@ -273,6 +276,7 @@ export const promoApi = onRequest(
       logger.error("Promo API request failed", {
         requestId,
         errorName: error?.name ?? "Error",
+        errorMessage: error?.message ?? "No error message provided",
         path: pathFor(request),
       });
       sendJson(response, 500, {
