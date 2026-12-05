@@ -509,8 +509,13 @@ elements.redeemForm.addEventListener("submit", async (event) => {
     const instructionsUrl = new URL("/promo_instructions.html", window.location.href);
     instructionsUrl.searchParams.set("platform", result.platform);
     elements.instructionsLink.href = instructionsUrl.toString();
+    const instructionStore = {
+      ios: "App Store (iOS)",
+      macos: "App Store (macOS)",
+      android: "Google Play",
+    }[result.platform];
     elements.instructionsLink.textContent =
-      `${platform.label} redemption instructions (click here)`;
+      `${instructionStore} redemption instructions (click here)`;
     elements.copyStatus.textContent = "";
     elements.tokenInput.value = "";
     validatedCampaign = null;
