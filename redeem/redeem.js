@@ -80,6 +80,7 @@ const elements = {
   successProductIcon: document.querySelector("#success-product-icon"),
   successProduct: document.querySelector("#success-product"),
   successPlatformIcon: document.querySelector("#success-platform-icon"),
+  directRedeemAction: document.querySelector("#direct-redeem-action"),
   appleAppStoreRedeemLink: document.querySelector("#apple-app-store-redeem-link"),
   googlePlayRedeemLink: document.querySelector("#google-play-redeem-link"),
   instructionsLink: document.querySelector("#platform-instructions-link"),
@@ -490,6 +491,7 @@ elements.redeemForm.addEventListener("submit", async (event) => {
     }
     const platform = platformDetails[result.platform];
     elements.successPlatformIcon.replaceChildren(platformIcon(platform.icon));
+    elements.directRedeemAction.hidden = !["ios", "android"].includes(result.platform);
     elements.appleAppStoreRedeemLink.hidden = result.platform !== "ios";
     elements.googlePlayRedeemLink.hidden = result.platform !== "android";
     if (result.platform === "android") {

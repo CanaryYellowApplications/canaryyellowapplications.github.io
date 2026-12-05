@@ -18,8 +18,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/redeem/redeem.css?v=20261205-5" />
-    <script type="module" src="/redeem/redeem.js?v=20261205-5"></script>
+    <link rel="stylesheet" href="/redeem/redeem.css?v=20261205-8" />
+    <script type="module" src="/redeem/redeem.js?v=20261205-7"></script>
   </head>
   <body>
     <main class="redemption-page">
@@ -144,7 +144,6 @@
           aria-labelledby="success-heading"
           hidden
         >
-          <h2 id="success-heading">Your Promo Code</h2>
           <div class="success-product-row">
             <img class="success-product-icon" id="success-product-icon" alt="" hidden />
             <p class="success-product" id="success-product"></p>
@@ -154,6 +153,7 @@
               aria-hidden="true"
             ></span>
           </div>
+          <h2 class="success-code-heading" id="success-heading">Your Promo Code</h2>
           <div class="revealed-code" id="revealed-code" tabindex="0" aria-label="Your promo code"></div>
           <button class="primary-button copy-button" id="copy-button" type="button">
             Copy Code
@@ -196,26 +196,34 @@
           </aside>
 
           <div class="redemption-instructions">
-            <a
-              class="direct-redeem-link"
-              id="apple-app-store-redeem-link"
-              href="https://apps.apple.com/redeem"
-              target="_blank"
-              rel="noopener noreferrer"
-              hidden
-            >
-              Redeem in the App Store
-            </a>
-            <a
-              class="direct-redeem-link"
-              id="google-play-redeem-link"
-              href="https://play.google.com/redeem"
-              target="_blank"
-              rel="noopener noreferrer"
-              hidden
-            >
-              Redeem in Google Play
-            </a>
+            <div class="direct-redeem-action" id="direct-redeem-action" hidden>
+              <svg class="direct-redeem-arrow arrow-toward-right" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 12h15m-6-6 6 6-6 6" />
+              </svg>
+              <a
+                class="direct-redeem-link"
+                id="apple-app-store-redeem-link"
+                href="https://apps.apple.com/redeem"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+              >
+                Redeem in the App Store
+              </a>
+              <a
+                class="direct-redeem-link"
+                id="google-play-redeem-link"
+                href="https://play.google.com/redeem"
+                target="_blank"
+                rel="noopener noreferrer"
+                hidden
+              >
+                Redeem in Google Play
+              </a>
+              <svg class="direct-redeem-arrow arrow-toward-left" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M20 12H5m6-6-6 6 6 6" />
+              </svg>
+            </div>
             <a
               class="instruction-link"
               id="platform-instructions-link"

@@ -539,9 +539,12 @@ fieldset {
   text-align: center;
 }
 
-.success-state > h2 {
-  margin-bottom: 0.5rem;
-  font-size: clamp(1.2rem, 3vw, 1.55rem);
+.success-state > .success-code-heading {
+  margin: 0 0 0.65rem;
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 2.4vw, 1.15rem);
+  font-weight: 650;
+  line-height: 1.2;
 }
 
 .success-product-row {
@@ -552,7 +555,7 @@ fieldset {
   max-width: 100%;
   flex-wrap: wrap;
   gap: 0.85rem;
-  margin-bottom: 1.15rem;
+  margin-bottom: 0.55rem;
 }
 
 .success-product {
@@ -608,11 +611,12 @@ fieldset {
 }
 
 .copy-status {
-  min-height: 1.4rem;
-  margin: 0.5rem 0 0;
-  color: var(--success);
-  font-size: 0.9rem;
-  font-weight: 800;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .warning-icon {
@@ -631,10 +635,69 @@ fieldset {
   align-items: center;
   min-width: 0;
   max-width: 100%;
-  gap: 0.65rem;
+  gap: 1rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
   text-align: center;
+}
+
+.direct-redeem-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.3rem, 2vw, 0.7rem);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.direct-redeem-action[hidden] {
+  display: none;
+}
+
+.direct-redeem-arrow {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.arrow-toward-right {
+  animation: nudge-toward-right 1.6s ease-in-out infinite;
+}
+
+.arrow-toward-left {
+  animation: nudge-toward-left 1.6s ease-in-out infinite;
+}
+
+@keyframes nudge-toward-right {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes nudge-toward-left {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow-toward-right,
+  .arrow-toward-left {
+    animation: none;
+  }
 }
 
 .instruction-link {
@@ -648,12 +711,16 @@ fieldset {
 .direct-redeem-link {
   display: inline-flex;
   align-self: center;
-  padding: 0.35rem 0.7rem;
+  padding: 0.5rem 0.95rem;
+  max-width: calc(100% - 3.5rem);
+  border: 2px solid var(--ink);
   border-radius: 8px;
   background: #ffeb3b;
   color: var(--ink);
   font-weight: 800;
   text-decoration: none;
+  text-align: center;
+  box-shadow: 0 2px 0 var(--ink);
 }
 
 .direct-redeem-link[hidden] {
