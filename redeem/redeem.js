@@ -466,7 +466,7 @@ elements.redeemForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  setBusy(elements.revealButton, true, "Assigning your code…", "Reveal My Promo Code");
+  setBusy(elements.revealButton, true, "Assigning your code…", "Reveal Promo Code");
   elements.serviceStatus.textContent = "Securely assigning your promo code…";
   try {
     const result = await callPromoApi("/redeem", {
@@ -515,7 +515,7 @@ elements.redeemForm.addEventListener("submit", async (event) => {
       elements.revealButton.disabled = true;
     }
   } finally {
-    setBusy(elements.revealButton, false, "Assigning your code…", "Reveal My Promo Code");
+    setBusy(elements.revealButton, false, "Assigning your code…", "Reveal Promo Code");
     elements.revealButton.disabled =
       !elements.acknowledgement.checked || !elements.successState.hidden;
     elements.serviceStatus.textContent = "";

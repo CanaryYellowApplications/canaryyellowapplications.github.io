@@ -165,8 +165,16 @@ legend {
   font-weight: 700;
 }
 
-#redeem-form > fieldset:first-of-type > legend {
-  margin-bottom: 0.75rem;
+.selection-panel {
+  padding: 1rem;
+  border: 1px solid rgba(29, 19, 0, 0.1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+#redeem-form > .selection-panel > legend {
+  margin-bottom: 0.8rem;
+  padding-inline: 0.2rem;
   font-size: clamp(1.08rem, 2.2vw, 1.25rem);
   font-weight: 850;
 }
@@ -294,11 +302,11 @@ fieldset {
 
 .app-category-heading {
   margin: 0;
-  padding-inline-start: 0.3rem;
+  padding-inline: 0;
   font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.25;
-  text-align: left;
+  text-align: center;
 }
 
 .app-category-options {
@@ -540,8 +548,8 @@ fieldset {
 }
 
 .success-state > .success-code-heading {
-  margin: 0 0 0.65rem;
-  color: var(--ink-soft);
+  margin: 0 0 0.45rem;
+  color: var(--ink);
   font-size: clamp(1rem, 2.4vw, 1.15rem);
   font-weight: 650;
   line-height: 1.2;
@@ -555,7 +563,7 @@ fieldset {
   max-width: 100%;
   flex-wrap: wrap;
   gap: 0.85rem;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.2rem;
 }
 
 .success-product {
@@ -607,7 +615,15 @@ fieldset {
 }
 
 .copy-button {
-  margin-top: 0.85rem;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0.85rem auto 0;
+  padding-inline: 1.5rem;
+}
+
+.success-state > .one-time-warning {
+  margin-top: 1.25rem;
 }
 
 .copy-status {
@@ -635,7 +651,7 @@ fieldset {
   align-items: center;
   min-width: 0;
   max-width: 100%;
-  gap: 1rem;
+  gap: 1.5rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--line);
   text-align: center;

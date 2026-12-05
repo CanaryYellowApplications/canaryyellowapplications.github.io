@@ -18,8 +18,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/redeem/redeem.css?v=20261205-8" />
-    <script type="module" src="/redeem/redeem.js?v=20261205-7"></script>
+    <link rel="stylesheet" href="/redeem/redeem.css?v=20261205-12" />
+    <script type="module" src="/redeem/redeem.js?v=20261205-8"></script>
   </head>
   <body>
     <main class="redemption-page">
@@ -75,7 +75,7 @@
           </header>
 
           <form id="redeem-form" novalidate>
-            <fieldset>
+            <fieldset class="selection-panel">
               <legend>Choose an app</legend>
               <div
                 class="choice-options app-options"
@@ -86,7 +86,7 @@
               ></div>
             </fieldset>
 
-            <fieldset id="platform-fieldset" hidden>
+            <fieldset class="selection-panel" id="platform-fieldset" hidden>
               <legend>Choose a platform</legend>
               <div class="choice-options platform-options" id="platform-options"></div>
             </fieldset>
@@ -117,12 +117,12 @@
                 <circle cx="12" cy="16.5" r="1" fill="currentColor" />
               </svg>
               <div class="one-time-warning-copy">
-                <h3 id="warning-heading">Important: your promo code will be shown only once.</h3>
+                <h3 id="warning-heading">Promo code will be shown only once.</h3>
                 <p>
-                  Copy or redeem this promo code before closing this page — it will not be displayed
-                  again.
+                  Copy or redeem this promo code before closing the following page — it will not be
+                  displayed again.
                 </p>
-                <p>Redeem your code within 24 hours.</p>
+                <p>Redeem within 24 hours.</p>
               </div>
             </aside>
 
@@ -133,7 +133,7 @@
 
             <p class="field-error" id="redeem-error" role="alert" hidden></p>
             <button class="primary-button" id="reveal-button" type="submit" disabled>
-              Reveal My Promo Code
+              Reveal Promo Code
             </button>
           </form>
         </section>
@@ -153,7 +153,7 @@
               aria-hidden="true"
             ></span>
           </div>
-          <h2 class="success-code-heading" id="success-heading">Your Promo Code</h2>
+          <h2 class="success-code-heading" id="success-heading">Promo Code:</h2>
           <div class="revealed-code" id="revealed-code" tabindex="0" aria-label="Your promo code"></div>
           <button class="primary-button copy-button" id="copy-button" type="button">
             Copy Code
@@ -186,12 +186,12 @@
               <circle cx="12" cy="16.5" r="1" fill="currentColor" />
             </svg>
             <div class="one-time-warning-copy">
-              <h3>Important: your promo code will be shown only once.</h3>
+              <h3>Promo code will be shown only once.</h3>
               <p>
                 Copy or redeem this promo code before closing this page — it will not be displayed
                 again.
               </p>
-              <p>Redeem your code within 24 hours.</p>
+              <p>Redeem within 24 hours.</p>
             </div>
           </aside>
 
