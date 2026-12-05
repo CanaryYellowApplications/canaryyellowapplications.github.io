@@ -19,7 +19,7 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/redeem/redeem.css?v=20261205-2" />
-    <script type="module" src="/redeem/redeem.js?v=20261204-2"></script>
+    <script type="module" src="/redeem/redeem.js?v=20261205-3"></script>
   </head>
   <body>
     <main class="redemption-page">
@@ -197,6 +197,26 @@
 
           <div class="redemption-instructions">
             <h3>How to redeem:</h3>
+            <a
+              class="direct-redeem-link"
+              id="apple-app-store-redeem-link"
+              href="https://apps.apple.com/redeem"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >
+              Redeem in the App Store
+            </a>
+            <a
+              class="direct-redeem-link"
+              id="google-play-redeem-link"
+              href="https://play.google.com/redeem"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >
+              Redeem in Google Play
+            </a>
             <a
               class="instruction-link"
               id="platform-instructions-link"

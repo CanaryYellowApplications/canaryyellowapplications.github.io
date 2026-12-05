@@ -610,6 +610,29 @@ fieldset {
   text-underline-offset: 0.18em;
 }
 
+.direct-redeem-link {
+  display: inline-block;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.direct-redeem-link[hidden] {
+  display: none;
+}
+
+.direct-redeem-link:hover {
+  background: var(--yellow-strong);
+}
+
+.direct-redeem-link:focus-visible {
+  outline: 3px solid var(--yellow-strong);
+  outline-offset: 3px;
+}
+
 .instruction-link:focus-visible {
   outline: 3px solid var(--yellow-strong);
   outline-offset: 3px;

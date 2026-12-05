@@ -55,6 +55,8 @@ const elements = {
   successProductIcon: document.querySelector("#success-product-icon"),
   successProduct: document.querySelector("#success-product"),
   successPlatformIcon: document.querySelector("#success-platform-icon"),
+  appleAppStoreRedeemLink: document.querySelector("#apple-app-store-redeem-link"),
+  googlePlayRedeemLink: document.querySelector("#google-play-redeem-link"),
   instructionsLink: document.querySelector("#platform-instructions-link"),
   revealedCode: document.querySelector("#revealed-code"),
   copyButton: document.querySelector("#copy-button"),
@@ -417,6 +419,13 @@ elements.redeemForm.addEventListener("submit", async (event) => {
     }
     const platform = platformDetails[result.platform];
     elements.successPlatformIcon.replaceChildren(platformIcon(platform.icon));
+    elements.appleAppStoreRedeemLink.hidden = result.platform !== "ios";
+    elements.googlePlayRedeemLink.hidden = result.platform !== "android";
+    if (result.platform === "android") {
+      const googlePlayRedeemUrl = new URL("https://play.google.com/redeem");
+      googlePlayRedeemUrl.searchParams.set("code", revealedCode);
+      elements.googlePlayRedeemLink.href = googlePlayRedeemUrl.toString();
+    }
     const instructionsUrl = new URL("/promo_instructions.html", window.location.href);
     instructionsUrl.searchParams.set("platform", result.platform);
     elements.instructionsLink.href = instructionsUrl.toString();
