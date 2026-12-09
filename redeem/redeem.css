@@ -5,6 +5,7 @@
   --card: rgba(255, 249, 226, 0.9);
   --line: rgba(29, 19, 0, 0.16);
   --yellow: #ffeb3b;
+  --choice-bg: rgba(255, 235, 59, 0.2);
   --yellow-strong: #e4ad00;
   --danger: #8c2a13;
   --cya-warning-red: #d32f2f;
@@ -379,7 +380,7 @@ fieldset {
   padding: 0.7rem 0.8rem;
   border: 2px solid transparent;
   border-radius: 18px;
-  background: transparent;
+  background: var(--choice-bg);
   transition: background-color 140ms ease;
 }
 
