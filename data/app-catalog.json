@@ -5,8 +5,8 @@
       "cyaAppId": "TSL",
       "name": "The Set Lighting App",
       "displayName": "Set Lighting",
-      "shortBlurb": "The ultimate pocket resource for the modern Set Lighting Technician.",
-      "description": "An all-in-one pocket resource for set lighting technicians, combining production calculators, fixture and reference databases, lighting-control tools, network diagnostics, and offline-capable field data.",
+      "shortBlurb": "The ultimate resource for modern Set Lighting Technicians.",
+      "description": "A complete resource for set lighting technicians, combining production calculators, fixture and reference databases, lighting-control tools, network diagnostics, and offline-capable field data.",
       "icon": "/app-icons/tsl-80582e09c3fc.svg",
       "platforms": [
         {
@@ -23,8 +23,8 @@
       "cyaAppId": "SGM",
       "name": "ScreenGlow Mobile",
       "displayName": "ScreenGlow",
-      "shortBlurb": "Turn any iOS device display into a fully-functional luminaire.",
-      "description": "Turn any iOS device display into a fully-functional luminaire with local CCT, HSI, RGB, CMY, gel, and animated effects. DMX Control supports Art-Net/sACN, while color chart, grayscale, and focus test patterns help check the display.",
+      "shortBlurb": "Turn any display into a fully-functional luminaire.",
+      "description": "Turn any display into a fully-functional luminaire with local CCT, HSI, RGB, CMY, gel, and animated effects. DMX Control supports Art-Net/sACN, while color chart, grayscale, and focus test patterns help check the display.",
       "icon": "/app-icons/sgm-b5b927a37547.svg",
       "platforms": [
         {
@@ -42,7 +42,7 @@
       "name": "RDM-It",
       "displayName": "RDM-It",
       "shortBlurb": "Discover, inspect, and configure RDM devices over Art-Net and RDMnet.",
-      "description": "Field controller and diagnostics app for set lighting technicians. Discover RDM devices, inspect and configure responder settings, and troubleshoot Art-Net gateways and RDMnet networks from your mobile device.",
+      "description": "RDM-It is a controller and diagnostics app for set lighting technicians. Discover RDM devices, inspect and configure responder settings, and troubleshoot Art-Net gateways and RDMnet networks.",
       "icon": "/app-icons/rdm-5a9b2857a9ec.svg",
       "platforms": [
         {
@@ -95,8 +95,8 @@
       "cyaAppId": "SGD",
       "name": "ScreenGlow Desktop",
       "displayName": "ScreenGlow",
-      "shortBlurb": "Turn any Mac display into a fully-functional luminaire.",
-      "description": "Turn any Mac display into a fully-functional luminaire with local CCT, RGB, CMY, HSL, gel, chroma key, party, and TV modes, plus Art-Net/sACN DMX Control and color chart, grayscale, and focus test patterns.",
+      "shortBlurb": "Turn any display into a fully-functional luminaire.",
+      "description": "Turn any display into a fully-functional luminaire with local CCT, RGB, CMY, HSL, gel, chroma key, party, and TV modes, plus Art-Net/sACN DMX Control and color chart, grayscale, and focus test patterns.",
       "icon": "/app-icons/sgd-6f19ceb1f8aa.svg",
       "platforms": [
         {
