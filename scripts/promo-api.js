@@ -35,7 +35,14 @@ async function appCheckHeaders(limitedUse) {
 
 export async function callPromoApi(
   path,
-  { method = "POST", body, authorization, limitedUseAppCheck = false } = {},
+  {
+    method = "POST",
+    body,
+    authorization,
+    limitedUseAppCheck = false,
+    includeAppCheck = true,
+    timeoutMs = 30_000,
+  } = {},
 ) {
   if (!promoServiceIsConfigured()) {
     const error = new Error("The redemption service has not been configured yet.");
@@ -43,15 +50,17 @@ export async function callPromoApi(
     throw error;
   }
 
-  let verificationHeaders;
-  try {
-    verificationHeaders = await appCheckHeaders(limitedUseAppCheck);
-  } catch {
-    const error = new Error(
-      "The request could not be verified. Refresh the page and try again.",
-    );
-    error.code = "app_check_failed";
-    throw error;
+  let verificationHeaders = {};
+  if (includeAppCheck) {
+    try {
+      verificationHeaders = await appCheckHeaders(limitedUseAppCheck);
+    } catch {
+      const error = new Error(
+        "The request could not be verified. Refresh the page and try again.",
+      );
+      error.code = "app_check_failed";
+      throw error;
+    }
   }
 
   const headers = {
@@ -62,6 +71,8 @@ export async function callPromoApi(
   };
 
   let response;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
     response = await fetch(`${promoConfig.apiBaseUrl}${path}`, {
       method,
@@ -70,13 +81,17 @@ export async function callPromoApi(
       cache: "no-store",
       credentials: "omit",
       referrerPolicy: "no-referrer",
+      signal: controller.signal,
     });
-  } catch {
-    const error = new Error(
-      "The redemption service is temporarily unavailable. Please try again later.",
-    );
-    error.code = "network_error";
+  } catch (caught) {
+    const timedOut = caught?.name === "AbortError";
+    const error = new Error(timedOut
+      ? "The request timed out. Please try again."
+      : "The redemption service is temporarily unavailable. Please try again later.");
+    error.code = timedOut ? "request_timeout" : "network_error";
     throw error;
+  } finally {
+    window.clearTimeout(timeout);
   }
 
   let payload;

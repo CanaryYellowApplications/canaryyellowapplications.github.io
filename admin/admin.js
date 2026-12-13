@@ -1,4 +1,4 @@
-import { callPromoApi } from "/scripts/promo-api.js";
+import { callPromoApi } from "/scripts/promo-api.js?v=20261212-2";
 
 const elements = {
   signInPanel: document.querySelector("#sign-in-panel"),
@@ -171,11 +171,12 @@ async function loadDashboard(token) {
     const session = await callPromoApi("/admin/dashboard/status", {
       method: "GET",
       authorization: token,
+      includeAppCheck: false,
     });
     const [catalog, summary, redemptions] = await Promise.all([
-      callPromoApi("/admin/dashboard/catalog", { method: "GET", authorization: token }),
-      callPromoApi("/admin/dashboard/summary", { method: "GET", authorization: token }),
-      callPromoApi("/admin/dashboard/redemptions", { method: "GET", authorization: token }),
+      callPromoApi("/admin/dashboard/catalog", { method: "GET", authorization: token, includeAppCheck: false }),
+      callPromoApi("/admin/dashboard/summary", { method: "GET", authorization: token, includeAppCheck: false }),
+      callPromoApi("/admin/dashboard/redemptions", { method: "GET", authorization: token, includeAppCheck: false }),
     ]);
     const productsById = new Map(catalog.products.map((product) => [product.id, product.name]));
     const campaigns = catalog.campaigns.map((campaign) => ({
@@ -214,6 +215,7 @@ elements.passwordForm.addEventListener("submit", async (event) => {
   try {
     const result = await callPromoApi("/dashboard/login", {
       body: { password: elements.password.value },
+      includeAppCheck: false,
     });
     elements.password.value = "";
     sessionStorage.setItem("adminDashboardSession", result.token);
@@ -230,7 +232,7 @@ elements.signOut.addEventListener("click", async () => {
   const token = sessionStorage.getItem("adminDashboardSession");
   if (token) {
     try {
-      await callPromoApi("/dashboard/logout", { authorization: token });
+      await callPromoApi("/dashboard/logout", { authorization: token, includeAppCheck: false });
     } catch {
       // Clear the local session even if the server is unreachable.
     }
