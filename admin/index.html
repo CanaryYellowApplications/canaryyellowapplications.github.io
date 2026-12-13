@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.firebaseapp.com https://*.google.com; frame-src https://*.firebaseapp.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <title>Admin | Canary Yellow Applications</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/admin/admin.css?v=20261212-1" />
+    <script type="module" src="/admin/admin.js?v=20261212-1"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Canary Yellow Applications home">
+          <img src="/brand/cya-black_birdonly-transparent.png" alt="" />
+          <span>Canary Yellow Applications</span>
+        </a>
+        <button id="sign-out" class="button secondary" type="button" hidden>Sign out</button>
+      </header>
+
+      <section id="sign-in-panel" class="sign-in-panel" aria-labelledby="page-title">
+        <p class="eyebrow">Private dashboard</p>
+        <h1 id="page-title">Admin</h1>
+        <p>Enter the admin password to view campaigns, products, and redemption activity.</p>
+        <form id="password-form">
+          <label class="password-label" for="admin-password">Password</label>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" required />
+          <button id="sign-in" class="button primary" type="submit">Unlock dashboard</button>
+        </form>
+        <p id="status" class="status" role="status" aria-live="polite">Your session will remain active for up to 12 hours.</p>
+        <p id="error" class="error" role="alert" hidden></p>
+        <p id="error" class="error" role="alert" hidden></p>
+      </section>
+
+      <section id="dashboard" hidden>
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Campaign and token redemption service</p>
+            <h1>Admin dashboard</h1>
+          </div>
+          <p id="refreshed-at" class="muted"></p>
+        </div>
+
+        <p id="dashboard-error" class="error banner" role="alert" hidden></p>
+        <section class="stats" id="stats" aria-label="Service totals"></section>
+
+        <section class="section" aria-labelledby="campaign-heading">
+          <div class="section-heading"><h2 id="campaign-heading">Campaigns</h2><span id="campaign-count" class="muted"></span></div>
+          <div id="campaigns" class="campaign-grid"></div>
+        </section>
+
+        <section class="section" aria-labelledby="product-heading">
+          <div class="section-heading"><h2 id="product-heading">Products</h2><span id="product-count" class="muted"></span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Product</th><th>Platform</th><th>Status</th><th>Promo codes</th><th>Available</th><th>Assigned</th><th>Expiring soon</th></tr></thead>
+              <tbody id="products"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="redemptions-heading">
+          <div class="section-heading"><h2 id="redemptions-heading">Recent redemptions</h2><span class="muted">Latest 100</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Campaign</th><th>Product</th><th>Platform</th><th>Token type</th></tr></thead>
+              <tbody id="redemptions"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

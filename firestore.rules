@@ -2,9 +2,9 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // All promo-service data is server-only. Public redemption and authenticated
-    // administration both go through Cloud Functions, where authorization,
-    // validation, rate limits, and atomic writes are enforced.
+    // All promo-service data is server-only. Public redemption, desktop admin
+    // requests, and the password-gated read-only dashboard go through Cloud
+    // Functions, where authorization, validation, rate limits, and writes are enforced.
     match /{document=**} {
       allow read, write: if false;
     }

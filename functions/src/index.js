@@ -1,9 +1,9 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getAppCheck } from "firebase-admin/app-check";
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { defineBoolean, defineSecret, defineString } from "firebase-functions/params";
 import { onRequest } from "firebase-functions/v2/https";
@@ -30,6 +30,7 @@ const appCheck = getAppCheck();
 const repository = createFirestoreRepository(db);
 
 const rateLimitPepper = defineSecret("PROMO_RATE_LIMIT_PEPPER");
+const adminDashboardPassword = defineSecret("PROMO_ADMIN_DASHBOARD_PASSWORD");
 const allowedOrigins = defineString("PROMO_ALLOWED_ORIGINS", {
   default:
     "https://canaryyellowapplications.com,https://www.canaryyellowapplications.com,http://localhost:5000,http://127.0.0.1:5000",
@@ -108,6 +109,9 @@ function publicErrorMessage(code) {
     rate_limited: "Too many attempts. Please wait a while and try again.",
     unauthorized: "Sign in is required.",
     forbidden: "This account is not authorized to manage promo codes.",
+    dashboard_password_invalid: "The password is incorrect.",
+    dashboard_session_invalid: "Your admin session has expired. Enter the password again.",
+    dashboard_password_unconfigured: "The admin password has not been configured yet.",
     app_check_required: "The request could not be verified. Refresh the page and try again.",
     app_check_failed: "The request could not be verified. Refresh the page and try again.",
     acknowledgement_required: "Acknowledge the one-time display warning before continuing.",
@@ -153,6 +157,34 @@ function sendJson(response, status, payload) {
   response.status(status).json(payload);
 }
 
+function dashboardSessionId(token) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+function bearerToken(request) {
+  const match = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(request.get("authorization") ?? "");
+  if (!match) throw new ServiceError("dashboard_session_invalid", 401);
+  return match[1];
+}
+
+async function requireDashboardSession(request) {
+  const token = bearerToken(request);
+  const reference = db.collection("adminDashboardSessions").doc(dashboardSessionId(token));
+  const snapshot = await reference.get();
+  const expiresAt = snapshot.data()?.expiresAt?.toMillis?.() ?? 0;
+  if (!snapshot.exists || expiresAt <= Date.now()) {
+    throw new ServiceError("dashboard_session_invalid", 401);
+  }
+  return { uid: "password-dashboard", token, reference, expiresAt };
+}
+
+function passwordMatches(candidate, expected) {
+  if (typeof candidate !== "string") return false;
+  const candidateHash = createHash("sha256").update(candidate).digest();
+  const expectedHash = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(candidateHash, expectedHash);
+}
+
 export const promoApi = onRequest(
   {
     region: "us-west1",
@@ -161,7 +193,7 @@ export const promoApi = onRequest(
     maxInstances: 10,
     concurrency: 40,
     cors: false,
-    secrets: [rateLimitPepper],
+    secrets: [rateLimitPepper, adminDashboardPassword],
   },
   async (request, response) => {
     const requestId = randomUUID();
@@ -194,6 +226,41 @@ export const promoApi = onRequest(
           15 * 60 * 1000,
         );
         const result = await exchangeDesktopCode(db, auth, request.body);
+        sendJson(response, 200, { data: result });
+        return;
+      }
+
+      if (request.method === "POST" && path === "/dashboard/login") {
+        await consumeRateLimit("dashboard_password_login", requestSubject(request), 6, 15 * 60 * 1000);
+        const expectedPassword = adminDashboardPassword.value();
+        if (!expectedPassword) throw new ServiceError("dashboard_password_unconfigured", 503);
+        if (!passwordMatches(request.body?.password, expectedPassword)) {
+          throw new ServiceError("dashboard_password_invalid", 401);
+        }
+        const token = randomBytes(32).toString("base64url");
+        const expiresAt = Date.now() + 12 * 60 * 60 * 1000;
+        await db.collection("adminDashboardSessions").doc(dashboardSessionId(token)).create({
+          createdAt: FieldValue.serverTimestamp(),
+          expiresAt: Timestamp.fromMillis(expiresAt),
+        });
+        sendJson(response, 200, { data: { token, expiresAt: new Date(expiresAt).toISOString() } });
+        return;
+      }
+
+      if (request.method === "POST" && path === "/dashboard/logout") {
+        const session = await requireDashboardSession(request);
+        await session.reference.delete();
+        sendJson(response, 200, { data: { loggedOut: true } });
+        return;
+      }
+
+      if (path.startsWith("/admin/dashboard/")) {
+        const session = await requireDashboardSession(request);
+        const result = await createCampaignManagerHandler({ db, consumeRateLimit })(
+          request,
+          session,
+          path,
+        );
         sendJson(response, 200, { data: result });
         return;
       }

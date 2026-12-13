@@ -70,7 +70,7 @@ Fleet Manager publishes the Product catalog. Campaign Manager saves Campaigns in
 
 ## Campaign Manager API
 
-The local utility signs in through the unlisted `/admin/promos/connect/` route using Google authentication and a PKCE loopback exchange. Its Firebase refresh token is stored in macOS Keychain. The management page at `/admin/promos/` is deprecated; browser-side administrative reads and writes are not part of the model.
+The local utility signs in through the unlisted `/admin/promos/connect/` route using Google authentication and a PKCE loopback exchange. Its Firebase refresh token is stored in macOS Keychain. The old browser management page at `/admin/promos/` was removed. `/admin/promos/connect/` remains only as the desktop utility's sign-in bridge. The website's `/admin/` dashboard makes read-only HTTPS API requests; browser clients never access Firestore directly and cannot publish changes.
 
 Campaign Manager creates and edits Campaign documents through authenticated Firebase endpoints. Firebase is the source of truth for Campaigns, Campaign Tokens, and Single-Use Campaign Token batches; the local SQLite database is only a UI cache and is refreshed from Firebase when Campaign Manager opens or returns to the Campaigns page. The Campaign Manager sync action refreshes that cache and never treats missing local rows as deletion requests. Fleet Manager remains authoritative for Apps and Products, which Campaign Manager reads and publishes separately.
 
@@ -87,10 +87,18 @@ Authenticated Campaign Manager endpoints:
 
 Each write includes a mutation ID. Repeating the same request is safe; reusing an ID for different content is rejected. Full promo-code values are never returned by catalog or inventory operations.
 
+Read-only website dashboard endpoints:
+
+- `POST /dashboard/login` checks the dashboard password and creates a 12-hour session.
+- `GET /admin/dashboard/status`, `GET /admin/dashboard/catalog`, `GET /admin/dashboard/summary`, and `GET /admin/dashboard/redemptions` require that session. Redemption rows omit promo-code values.
+- `POST /dashboard/logout` revokes the current session.
+
+The unlinked `/admin/` website page is a read-only dashboard protected by the `PROMO_ADMIN_DASHBOARD_PASSWORD` Firebase Function secret. Set it with `firebase functions:secrets:set PROMO_ADMIN_DASHBOARD_PASSWORD` before deploying the password login. Successful login creates a random 12-hour session token; only its SHA-256 hash is stored in Firestore. Login attempts are rate limited by IP, session records expire through Firestore TTL, and logout revokes the current session. Dashboard reads show Campaigns, Products, inventory counts, token counts, and up to 100 recent redemptions. The dashboard's redemption endpoint returns no promo-code value.
+
 ## Security and operations
 
-- Firestore rules deny all client reads and writes. All customer and Campaign Manager access goes through the Function.
-- Admin endpoints require a verified Firebase Authentication identity that is allowlisted or has an approved custom claim. The desktop flow uses a short-lived authorization code and PKCE.
+- Firestore rules deny all client reads and writes. Customer redemption, Campaign Manager administration, and the read-only website dashboard go through the Function.
+- Campaign Manager admin endpoints require a verified Firebase Authentication identity that is allowlisted or has an approved custom claim. The desktop flow uses a short-lived authorization code and PKCE. The read-only `/admin/` dashboard uses its separate password secret and expiring server-checked sessions.
 - Public validation and redemption have per-IP rate limits. Optional Firebase App Check is enabled only after the web key is configured and verified.
 - API responses use no-store cache headers. Promo-code values never appear in logs, URLs, browser storage, analytics, or error messages.
 - Audit history expires after 30 days; redemption records and assigned promo codes remain indefinitely. Exceptional code recovery is intentionally not implemented.
@@ -98,4 +106,4 @@ Each write includes a mutation ID. Repeating the same request is safe; reusing a
 
 ## Current implementation state
 
-The Firebase Functions, server-only Firestore rules, Fleet Manager catalog fields, Campaign Manager Firebase reader/writer, and `/redeem/` customer flow use this Campaign model. Fleet Manager remains the source of app and Product identity; Campaign Manager's Products page is a read-only view with promo-code import actions. Product catalog updates do not replace or remove Campaigns. The old browser admin page and claim-token API have been removed. No production catalog reset or publish is part of this code change.
+The Firebase Functions, server-only Firestore rules, Fleet Manager catalog fields, Campaign Manager Firebase reader/writer, `/redeem/` customer flow, and read-only `/admin/` dashboard use this Campaign model. Fleet Manager remains the source of app and Product identity; Campaign Manager's Products page is a read-only view with promo-code import actions. Product catalog updates do not replace or remove Campaigns. The old browser management page and claim-token API have been removed. `/admin/promos/connect/` remains for the separate desktop Campaign Manager sign-in. No production catalog reset or publish is part of this code change.

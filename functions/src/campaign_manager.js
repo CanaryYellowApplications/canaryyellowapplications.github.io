@@ -386,6 +386,26 @@ export async function getCampaignManagerRedemptions(db) {
   };
 }
 
+export async function getAdminDashboardRedemptions(db) {
+  const snapshot = await db
+    .collection("redemptions")
+    .orderBy("redeemedAt", "desc")
+    .limit(100)
+    .get();
+  return snapshot.docs.map((document) => {
+    const redemption = document.data();
+    return {
+      campaignId: redemption.campaignId ?? "unknown",
+      campaignName: redemption.campaignName ?? "Unknown Campaign",
+      productId: redemption.productId ?? "unknown",
+      productName: redemption.productName ?? "Unknown Product",
+      platform: redemption.platform ?? "Unknown platform",
+      tokenType: redemption.tokenType ?? "unknown",
+      redeemedAt: redemption.redeemedAt?.toDate?.().toISOString?.() ?? null,
+    };
+  });
+}
+
 export async function publishCatalog(db, admin, body) {
   const mutationId = assertMutationId(body?.mutationId);
   const products = Array.isArray(body?.products) ? body.products : [];
@@ -793,6 +813,16 @@ export async function previewPromoCodes(db, body) {
 
 export function createCampaignManagerHandler({ db, consumeRateLimit }) {
   return async function handleCampaignManager(request, admin, path) {
+    if (request.method === "GET" && path === "/admin/dashboard/status") {
+      return { authorized: true, expiresAt: new Date(admin.expiresAt).toISOString() };
+    }
+    if (request.method === "GET" && path === "/admin/dashboard/catalog") {
+      return getCampaignManagerCatalog(db);
+    }
+    if (request.method === "GET" && path === "/admin/dashboard/summary") {
+      await consumeRateLimit("admin_dashboard_summary", admin.uid, 60, 60 * 60 * 1000);
+      return getCampaignManagerSummary(db);
+    }
     if (request.method === "GET" && path === "/admin/desktop/status") {
       return { email: admin.email ?? null, uid: admin.uid, authorized: true };
     }
@@ -818,6 +848,10 @@ export function createCampaignManagerHandler({ db, consumeRateLimit }) {
     if (request.method === "GET" && path === "/admin/campaign-manager/redemptions") {
       await consumeRateLimit("publisher_redemption_dashboard", admin.uid, 60, 60 * 60 * 1000);
       return getCampaignManagerRedemptions(db);
+    }
+    if (request.method === "GET" && path === "/admin/dashboard/redemptions") {
+      await consumeRateLimit("admin_dashboard_redemptions", admin.uid, 60, 60 * 60 * 1000);
+      return getAdminDashboardRedemptions(db);
     }
     if (request.method === "POST" && path === "/admin/campaign-manager/catalog") {
       await consumeRateLimit("publisher_catalog", admin.uid, 60, 60 * 60 * 1000);
