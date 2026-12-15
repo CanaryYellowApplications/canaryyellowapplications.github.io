@@ -1,5 +1,7 @@
 import { callPromoApi } from "/scripts/promo-api.js?v=20261212-2";
 
+const platformLabels = Object.freeze({ ios: "iOS", macos: "macOS", android: "Android" });
+
 const elements = {
   signInPanel: document.querySelector("#sign-in-panel"),
   passwordForm: document.querySelector("#password-form"),
@@ -178,7 +180,11 @@ async function loadDashboard(token) {
       callPromoApi("/admin/dashboard/summary", { method: "GET", authorization: token, includeAppCheck: false }),
       callPromoApi("/admin/dashboard/redemptions", { method: "GET", authorization: token, includeAppCheck: false }),
     ]);
-    const productsById = new Map(catalog.products.map((product) => [product.id, product.name]));
+    const productsById = new Map(catalog.products.map((product) => {
+      const platform = platformLabels[String(product.platform ?? "").toLowerCase()] ?? product.platform;
+      const label = platform ? `${product.name} (${platform})` : product.name;
+      return [product.id, label];
+    }));
     const campaigns = catalog.campaigns.map((campaign) => ({
       ...campaign,
       productNames: (campaign.productIds ?? []).map((id) => productsById.get(id) ?? id),
